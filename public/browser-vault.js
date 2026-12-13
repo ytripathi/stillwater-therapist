@@ -1,12 +1,20 @@
 // Browser-native AES-256-GCM Envelope Encryption (Web Crypto API) + IndexedDB Local Vault
-// Every conversation, memory note, somatic check-in, and setting stays encrypted locally in the user's browser.
+// Hardened for iOS Safari / iPhone:
+// - Awaits IndexedDB tx.oncomplete so transactions flush durably before resolving
+// - Mirrors encrypted vault_meta & settings ciphertext to localStorage for crash self-healing
+// - Uses WebKit-safe exportKey/encrypt & decrypt/importKey (wire-compatible with wrapKey/unwrapKey)
+// - Respects stored PBKDF2 iteration count per vault (snappy on iPhone, strong everywhere)
 
 const DB_NAME = 'stillwater_vault_v1';
 const DB_VERSION = 1;
-const PBKDF2_ITERATIONS = 600000;
+const DESKTOP_PBKDF2_ITERATIONS = 600000;
+const MOBILE_PBKDF2_ITERATIONS = 250000;
 const VERIFY_SENTINEL = 'STILLWATER_BROWSER_VAULT_V1';
 const DEK_AAD = 'stillwater:browser:dek:v1';
 const VERIFY_AAD = 'stillwater:browser:verify:v1';
+
+const META_MIRROR_KEY = 'stillwater_vault_meta_mirror_v1';
+const SETTINGS_MIRROR_KEY = 'stillwater_vault_settings_mirror_v1';
 
 const ALLOWED_THEMES = new Set(['peach', 'sage', 'lavender', 'dark']);
 const ALLOWED_COMPANIONS = new Set(['shih-tzu', 'persian-cat', 'tabby-cat']);
@@ -22,6 +30,11 @@ export const DEFAULT_BROWSER_SETTINGS = {
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+
+function isMobileUa() {
+  if (typeof navigator === 'undefined') return false;
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+}
 
 function bytesToBase64(bytes) {
   let binary = '';
@@ -48,11 +61,49 @@ function randomBytes(length) {
 }
 
 function generateId(prefix = '') {
-  const raw = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${bytesToBase64(randomBytes(8))}`;
+  const raw = crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${bytesToBase64(randomBytes(8)).replace(/[^a-zA-Z0-9]/g, '')}`;
   return prefix ? `${prefix}_${raw}` : raw;
 }
 
-async function deriveKek(passphrase, saltBytes) {
+function readMirror(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function writeMirror(key, obj) {
+  try {
+    localStorage.setItem(key, JSON.stringify(obj));
+  } catch (_) {
+    // Ignore private-mode quota errors
+  }
+}
+
+function clearMirrors() {
+  try {
+    localStorage.removeItem(META_MIRROR_KEY);
+    localStorage.removeItem(SETTINGS_MIRROR_KEY);
+  } catch (_) {
+    // Ignore
+  }
+}
+
+async function requestPersistentStorage() {
+  try {
+    if (navigator.storage && typeof navigator.storage.persist === 'function') {
+      await navigator.storage.persist();
+    }
+  } catch (_) {
+    // Non-fatal
+  }
+}
+
+async function deriveKek(passphrase, saltBytes, iterations = DESKTOP_PBKDF2_ITERATIONS) {
   const baseKey = await crypto.subtle.importKey(
     'raw',
     encoder.encode(passphrase.normalize('NFKC')),
@@ -65,24 +116,24 @@ async function deriveKek(passphrase, saltBytes) {
     {
       name: 'PBKDF2',
       salt: saltBytes,
-      iterations: PBKDF2_ITERATIONS,
+      iterations: Number(iterations) || DESKTOP_PBKDF2_ITERATIONS,
       hash: 'SHA-256',
     },
     baseKey,
     { name: 'AES-GCM', length: 256 },
     false,
-    ['wrapKey', 'unwrapKey']
+    ['encrypt', 'decrypt']
   );
 }
 
-async function encryptText(key, plaintext, aad = '') {
+async function encryptBytes(key, rawBytes, aad = '') {
   const iv = randomBytes(12);
   const params = {
     name: 'AES-GCM',
     iv,
     ...(aad ? { additionalData: encoder.encode(aad) } : {}),
   };
-  const ctBuffer = await crypto.subtle.encrypt(params, key, encoder.encode(String(plaintext)));
+  const ctBuffer = await crypto.subtle.encrypt(params, key, rawBytes);
   return JSON.stringify({
     v: 1,
     iv: bytesToBase64(iv),
@@ -90,7 +141,7 @@ async function encryptText(key, plaintext, aad = '') {
   });
 }
 
-async function decryptText(key, serialized, aad = '') {
+async function decryptBytes(key, serialized, aad = '') {
   const parsed = typeof serialized === 'string' ? JSON.parse(serialized) : serialized;
   if (!parsed || parsed.v !== 1 || !parsed.iv || !parsed.ct) {
     throw new Error('Invalid encrypted record');
@@ -101,38 +152,42 @@ async function decryptText(key, serialized, aad = '') {
     ...(aad ? { additionalData: encoder.encode(aad) } : {}),
   };
   const plainBuffer = await crypto.subtle.decrypt(params, key, base64ToBytes(parsed.ct));
-  return decoder.decode(plainBuffer);
+  return new Uint8Array(plainBuffer);
 }
 
+async function encryptText(key, plaintext, aad = '') {
+  return encryptBytes(key, encoder.encode(String(plaintext)), aad);
+}
+
+async function decryptText(key, serialized, aad = '') {
+  const bytes = await decryptBytes(key, serialized, aad);
+  return decoder.decode(bytes);
+}
+
+// Wire-compatible with crypto.subtle.wrapKey('raw', dek, kek, AES-GCM+AAD),
+// while avoiding iOS Safari WebKit wrapKey/unwrapKey edge cases.
 async function wrapDekWithKek(dek, kek) {
-  const iv = randomBytes(12);
-  const wrapped = await crypto.subtle.wrapKey('raw', dek, kek, {
-    name: 'AES-GCM',
-    iv,
-    additionalData: encoder.encode(DEK_AAD),
-  });
-  return JSON.stringify({
-    v: 1,
-    iv: bytesToBase64(iv),
-    ct: bytesToBase64(new Uint8Array(wrapped)),
-  });
+  const rawDek = new Uint8Array(await crypto.subtle.exportKey('raw', dek));
+  try {
+    return await encryptBytes(kek, rawDek, DEK_AAD);
+  } finally {
+    rawDek.fill(0);
+  }
 }
 
 async function unwrapDekWithKek(wrappedSerialized, kek) {
-  const parsed = JSON.parse(wrappedSerialized);
-  return crypto.subtle.unwrapKey(
-    'raw',
-    base64ToBytes(parsed.ct),
-    kek,
-    {
-      name: 'AES-GCM',
-      iv: base64ToBytes(parsed.iv),
-      additionalData: encoder.encode(DEK_AAD),
-    },
-    { name: 'AES-GCM', length: 256 },
-    true, // extractable only so DEK can be re-wrapped on passphrase change
-    ['encrypt', 'decrypt']
-  );
+  const rawDek = await decryptBytes(kek, wrappedSerialized, DEK_AAD);
+  try {
+    return await crypto.subtle.importKey(
+      'raw',
+      rawDek,
+      { name: 'AES-GCM', length: 256 },
+      true,
+      ['encrypt', 'decrypt']
+    );
+  } finally {
+    rawDek.fill(0);
+  }
 }
 
 function openDatabase() {
@@ -172,6 +227,14 @@ function txRequest(req) {
   return new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
+  });
+}
+
+function txDone(tx) {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error || new Error('IndexedDB transaction failed'));
+    tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
   });
 }
 
@@ -216,17 +279,35 @@ export class BrowserEncryptedVault {
   async _put(storeName, value) {
     const db = await this._ensureDb();
     const tx = db.transaction(storeName, 'readwrite');
-    await txRequest(tx.objectStore(storeName).put(value));
+    tx.objectStore(storeName).put(value);
+    await txDone(tx);
   }
 
   async _delete(storeName, key) {
     const db = await this._ensureDb();
     const tx = db.transaction(storeName, 'readwrite');
-    await txRequest(tx.objectStore(storeName).delete(key));
+    tx.objectStore(storeName).delete(key);
+    await txDone(tx);
+  }
+
+  async _getMetaWithSelfHeal() {
+    let row = await this._get('vault_meta', 1);
+    if (!row) {
+      const mirrored = readMirror(META_MIRROR_KEY);
+      if (mirrored && mirrored.wrappedDek && mirrored.verifyToken && mirrored.saltB64) {
+        row = mirrored;
+        try {
+          await this._put('vault_meta', mirrored);
+        } catch (_) {
+          // Non-fatal
+        }
+      }
+    }
+    return row || null;
   }
 
   async isInitialized() {
-    const row = await this._get('vault_meta', 1);
+    const row = await this._getMetaWithSelfHeal();
     return Boolean(row);
   }
 
@@ -242,8 +323,11 @@ export class BrowserEncryptedVault {
       throw new Error('Please choose a passphrase of at least 8 characters.');
     }
 
+    await requestPersistentStorage();
+
+    const iterations = isMobileUa() ? MOBILE_PBKDF2_ITERATIONS : DESKTOP_PBKDF2_ITERATIONS;
     const salt = randomBytes(32);
-    const kek = await deriveKek(passphrase, salt);
+    const kek = await deriveKek(passphrase, salt, iterations);
     const dek = await crypto.subtle.generateKey(
       { name: 'AES-GCM', length: 256 },
       true,
@@ -254,15 +338,18 @@ export class BrowserEncryptedVault {
     const verifyToken = await encryptText(dek, VERIFY_SENTINEL, VERIFY_AAD);
     const now = new Date().toISOString();
 
-    await this._put('vault_meta', {
+    const metaRecord = {
       id: 1,
       saltB64: bytesToBase64(salt),
-      iterations: PBKDF2_ITERATIONS,
+      iterations,
       wrappedDek,
       verifyToken,
       createdAt: now,
       updatedAt: now,
-    });
+    };
+
+    await this._put('vault_meta', metaRecord);
+    writeMirror(META_MIRROR_KEY, metaRecord);
 
     this.dek = dek;
     this.failedAttempts = 0;
@@ -282,14 +369,15 @@ export class BrowserEncryptedVault {
       throw new Error(`Too many attempts. Please wait ${waitSec} seconds and try again.`);
     }
 
-    const meta = await this._get('vault_meta', 1);
+    const meta = await this._getMetaWithSelfHeal();
     if (!meta) {
       throw new Error('Vault is not initialized yet.');
     }
 
     try {
       const salt = base64ToBytes(meta.saltB64);
-      const kek = await deriveKek(passphrase, salt);
+      const iterations = Number(meta.iterations) || DESKTOP_PBKDF2_ITERATIONS;
+      const kek = await deriveKek(passphrase, salt, iterations);
       const dek = await unwrapDekWithKek(meta.wrappedDek, kek);
       const sentinel = await decryptText(dek, meta.verifyToken, VERIFY_AAD);
       if (sentinel !== VERIFY_SENTINEL) {
@@ -298,6 +386,8 @@ export class BrowserEncryptedVault {
       this.dek = dek;
       this.failedAttempts = 0;
       this.lockedUntilMs = 0;
+      // Refresh mirror safely
+      writeMirror(META_MIRROR_KEY, meta);
       return this.getSettings();
     } catch (_) {
       this.failedAttempts += 1;
@@ -319,12 +409,12 @@ export class BrowserEncryptedVault {
       throw new Error('New passphrase must be at least 8 characters.');
     }
 
-    const meta = await this._get('vault_meta', 1);
+    const meta = await this._getMetaWithSelfHeal();
     if (!meta) throw new Error('Vault not initialized.');
 
-    // Verify current passphrase first
     try {
-      const oldKek = await deriveKek(currentPassphrase, base64ToBytes(meta.saltB64));
+      const oldIterations = Number(meta.iterations) || DESKTOP_PBKDF2_ITERATIONS;
+      const oldKek = await deriveKek(currentPassphrase, base64ToBytes(meta.saltB64), oldIterations);
       const testDek = await unwrapDekWithKek(meta.wrappedDek, oldKek);
       const sentinel = await decryptText(testDek, meta.verifyToken, VERIFY_AAD);
       if (sentinel !== VERIFY_SENTINEL) throw new Error('Mismatch');
@@ -332,17 +422,20 @@ export class BrowserEncryptedVault {
       throw new Error('Current passphrase did not match.');
     }
 
+    const nextIterations = isMobileUa() ? MOBILE_PBKDF2_ITERATIONS : DESKTOP_PBKDF2_ITERATIONS;
     const newSalt = randomBytes(32);
-    const newKek = await deriveKek(newPassphrase, newSalt);
+    const newKek = await deriveKek(newPassphrase, newSalt, nextIterations);
     const wrappedDek = await wrapDekWithKek(this.dek, newKek);
 
-    await this._put('vault_meta', {
+    const updatedMeta = {
       ...meta,
       saltB64: bytesToBase64(newSalt),
-      iterations: PBKDF2_ITERATIONS,
+      iterations: nextIterations,
       wrappedDek,
       updatedAt: new Date().toISOString(),
-    });
+    };
+    await this._put('vault_meta', updatedMeta);
+    writeMirror(META_MIRROR_KEY, updatedMeta);
     return true;
   }
 
@@ -350,7 +443,18 @@ export class BrowserEncryptedVault {
 
   async getSettings() {
     this._requireUnlocked();
-    const row = await this._get('settings', 1);
+    let row = await this._get('settings', 1);
+    if (!row) {
+      const mirrored = readMirror(SETTINGS_MIRROR_KEY);
+      if (mirrored && mirrored.encryptedData) {
+        row = mirrored;
+        try {
+          await this._put('settings', mirrored);
+        } catch (_) {
+          // Non-fatal
+        }
+      }
+    }
     if (!row) return { ...DEFAULT_BROWSER_SETTINGS };
     const raw = await decryptText(this.dek, row.encryptedData, 'stillwater:settings:1');
     const parsed = JSON.parse(raw);
@@ -361,8 +465,8 @@ export class BrowserEncryptedVault {
   async saveSettings(partial = {}) {
     this._requireUnlocked();
     let current = { ...DEFAULT_BROWSER_SETTINGS };
-    const existing = await this._get('settings', 1);
-    if (existing) {
+    const existing = (await this._get('settings', 1)) || readMirror(SETTINGS_MIRROR_KEY);
+    if (existing && existing.encryptedData) {
       try {
         current = {
           ...current,
@@ -387,11 +491,13 @@ export class BrowserEncryptedVault {
     };
 
     const encryptedData = await encryptText(this.dek, JSON.stringify(merged), 'stillwater:settings:1');
-    await this._put('settings', {
+    const record = {
       id: 1,
       encryptedData,
       updatedAt: new Date().toISOString(),
-    });
+    };
+    await this._put('settings', record);
+    writeMirror(SETTINGS_MIRROR_KEY, record);
     return merged;
   }
 
@@ -478,7 +584,6 @@ export class BrowserEncryptedVault {
   async deleteSession(sessionId) {
     this._requireUnlocked();
     await this._delete('sessions', sessionId);
-    // Cascade delete messages for this session
     const allMsgs = await this._getAll('messages');
     for (const m of allMsgs) {
       if (m.sessionId === sessionId) {
@@ -535,7 +640,6 @@ export class BrowserEncryptedVault {
       encryptedData,
     });
 
-    // Touch session updatedAt
     const sessionRow = await this._get('sessions', sessionId);
     if (sessionRow) {
       await this._put('sessions', { ...sessionRow, updatedAt: now });
@@ -706,6 +810,7 @@ export class BrowserEncryptedVault {
 
   async wipeAllData() {
     this.lock();
+    clearMirrors();
     if (this.db) {
       this.db.close();
       this.db = null;

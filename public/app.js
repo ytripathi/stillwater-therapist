@@ -187,8 +187,8 @@ function shortModelName(modelId) {
   return modelId
     .replace(/^wasm::[^/]+\//i, '')
     .replace(/:latest$/, '')
-    .replace(/-Instruct-q4f\d+_1-MLC$/i, '')
-    .replace(/-q4f\d+_1-MLC$/i, '')
+    .replace(/-Instruct-q\df\d+(_\d)?-MLC$/i, '')
+    .replace(/-q\df\d+(_\d)?-MLC$/i, '')
     .replace(/-Instruct$/i, '');
 }
 
@@ -341,19 +341,32 @@ function updateAiIndicators() {
     text.textContent = `Device AI · ${modelShort}`;
     webgpuBanner.classList.add('hidden');
   } else {
-    const selectedShort = shortModelName(state.settings?.model || state.ai.models[0]?.name || 'Qwen2.5-0.5B');
+    const selectedShort = shortModelName(
+      (state.ai.ios && state.ai.models[0]?.name) || state.settings?.model || state.ai.models[0]?.name || 'SmolLM2-360M'
+    );
     authPill.textContent = isWasmRuntime
       ? `Mobile/Browser AI · ${selectedShort}`
       : `In-Browser WebGPU AI · ${selectedShort}`;
     dot.className = 'status-dot';
     text.textContent = 'Device AI · Ready to Load';
     webgpuBanner.classList.remove('hidden');
-    $('webgpu-banner-title').textContent = isWasmRuntime
-      ? `Private Mobile/Browser AI (${selectedShort})`
-      : `Private On-Device AI (${selectedShort})`;
-    $('webgpu-banner-desc').textContent = isWasmRuntime
-      ? 'Downloads a compact ~350 MB model once into your phone/browser cache using WebAssembly so every chat runs 100% privately on your device.'
-      : 'Downloads once into your browser cache so every message runs 100% locally on your device—nothing ever touches a server. Tap below or simply start typing.';
+
+    if (state.ai.previousCrash) {
+      $('webgpu-banner-title').textContent = `Switched to Ultra-Light iPhone Mode (${selectedShort})`;
+      $('webgpu-banner-desc').textContent =
+        'Your phone’s browser hit its memory limit and reloaded during the previous load. Stillwater stepped down to a smaller memory-safe model—tap below to retry, or on home Wi-Fi run `npm run start:lan` on your Mac for full desktop AI.';
+    } else {
+      $('webgpu-banner-title').textContent = isWasmRuntime
+        ? `Private Mobile/Browser AI (${selectedShort})`
+        : state.ai.ios
+          ? `iPhone-Safe Private AI (${selectedShort})`
+          : `Private On-Device AI (${selectedShort})`;
+      $('webgpu-banner-desc').textContent = isWasmRuntime
+        ? 'Downloads a compact model once into your phone/browser cache using WebAssembly so every chat runs 100% privately on your device.'
+        : state.ai.ios
+          ? 'Uses a low-memory iPhone WebGPU profile (~250 MB) cached in Safari so chats stay 100% on your phone. Keep Safari in the foreground while loading.'
+          : 'Downloads once into your browser cache so every message runs 100% locally on your device—nothing ever touches a server. Tap below or simply start typing.';
+    }
     $('btn-load-webgpu').classList.remove('hidden');
   }
 }
@@ -1224,6 +1237,18 @@ function bindEvents() {
   for (const evt of ['pointerdown', 'keydown']) {
     document.addEventListener(evt, () => backend.touchActivity(), { passive: true });
   }
+
+  // Show / Hide passphrase toggles
+  document.querySelectorAll('.pw-toggle-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-toggle-pw');
+      const input = $(targetId);
+      if (!input) return;
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      btn.textContent = showing ? 'Show' : 'Hide';
+    });
+  });
 
   // First-time Vault Setup
   $('setup-form').addEventListener('submit', async (e) => {

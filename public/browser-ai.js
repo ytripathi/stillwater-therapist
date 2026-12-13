@@ -1,7 +1,8 @@
-// On-Device In-Browser Private AI Engine
-// 1. Desktop & Mobile with WebGPU -> @mlc-ai/web-llm (auto-picks lightweight models on phones)
-// 2. Any Mobile or Desktop WITHOUT WebGPU (e.g., older iOS Safari / Android) ->
-//    @huggingface/transformers (WebAssembly / CPU) so 100% of phones still run AI privately on-device!
+// On-Device In-Browser Private AI Engine (Hardened for iPhone / iOS Safari!)
+// - Desktop with WebGPU -> @mlc-ai/web-llm (Llama 3.2 3B default)
+// - iPhone / iPad Safari -> Ultra-low-RAM WebGPU profile (SmolLM2-360M / SmolLM2-135M with context_window_size: 1024)
+//   + automatic Jetsam reload crash-guard circuit breaker + pagehide GPU cleanup!
+// - Browsers without WebGPU -> @huggingface/transformers (WebAssembly / CPU)
 
 const WEBLLM_CDN_URLS = [
   'https://esm.run/@mlc-ai/web-llm',
@@ -13,6 +14,8 @@ const TRANSFORMERS_CDN_URLS = [
   'https://esm.run/@huggingface/transformers@3',
 ];
 
+const CRASH_GUARD_KEY = 'stillwater_ai_load_guard_v1';
+
 export const CURATED_WEBGPU_MODELS = [
   {
     name: 'Llama-3.2-3B-Instruct-q4f16_1-MLC',
@@ -20,27 +23,39 @@ export const CURATED_WEBGPU_MODELS = [
     label: 'Llama 3.2 3B · Balanced & Warm (~1.8 GB, Desktop Recommended)',
     size: 1.8e9,
     mobileSafe: false,
-  },
-  {
-    name: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
-    fallbackF32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',
-    label: 'Qwen 2.5 0.5B · Mobile Friendly & Fast (~400 MB)',
-    size: 0.4e9,
-    mobileSafe: true,
+    iosSafe: false,
   },
   {
     name: 'SmolLM2-360M-Instruct-q4f16_1-MLC',
     fallbackF32: 'SmolLM2-360M-Instruct-q4f32_1-MLC',
-    label: 'SmolLM2 360M · Ultra-Light Mobile (~250 MB)',
+    label: 'SmolLM2 360M · iPhone & Mobile Safe (~250 MB, Recommended on iOS)',
     size: 0.25e9,
     mobileSafe: true,
+    iosSafe: true,
+  },
+  {
+    name: 'SmolLM2-135M-Instruct-q0f16-MLC',
+    fallbackF32: 'SmolLM2-135M-Instruct-q0f32-MLC',
+    label: 'SmolLM2 135M · Ultra-Tiny iPhone Safe (~135 MB)',
+    size: 0.14e9,
+    mobileSafe: true,
+    iosSafe: true,
+  },
+  {
+    name: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
+    fallbackF32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',
+    label: 'Qwen 2.5 0.5B · Mobile Friendly (~400 MB)',
+    size: 0.4e9,
+    mobileSafe: true,
+    iosSafe: false,
   },
   {
     name: 'Llama-3.2-1B-Instruct-q4f16_1-MLC',
     fallbackF32: 'Llama-3.2-1B-Instruct-q4f32_1-MLC',
-    label: 'Llama 3.2 1B · Light & Articulated (~800 MB)',
+    label: 'Llama 3.2 1B · Light & Articulated (~800 MB, Android / Desktop)',
     size: 0.8e9,
     mobileSafe: true,
+    iosSafe: false,
   },
   {
     name: 'Qwen2.5-3B-Instruct-q4f16_1-MLC',
@@ -48,6 +63,7 @@ export const CURATED_WEBGPU_MODELS = [
     label: 'Qwen 2.5 3B · Thoughtful & Calm (~1.9 GB, Desktop)',
     size: 1.9e9,
     mobileSafe: false,
+    iosSafe: false,
   },
   {
     name: 'Llama-3.1-8B-Instruct-q4f16_1-MLC',
@@ -55,30 +71,82 @@ export const CURATED_WEBGPU_MODELS = [
     label: 'Llama 3.1 8B · Deepest Nuance (~4.5 GB, 16GB+ Desktop)',
     size: 4.5e9,
     mobileSafe: false,
+    iosSafe: false,
   },
 ];
 
 export const CURATED_WASM_MODELS = [
   {
-    name: 'wasm::onnx-community/Qwen2.5-0.5B-Instruct',
-    hfId: 'onnx-community/Qwen2.5-0.5B-Instruct',
-    label: 'Qwen 2.5 0.5B · Universal Mobile/Browser WASM (~380 MB, Recommended)',
-    size: 0.38e9,
+    name: 'wasm::HuggingFaceTB/SmolLM2-135M-Instruct',
+    hfId: 'HuggingFaceTB/SmolLM2-135M-Instruct',
+    label: 'SmolLM2 135M · Ultra-Tiny Mobile WASM (~110 MB)',
+    size: 0.11e9,
     mobileSafe: true,
+    iosSafe: true,
   },
   {
     name: 'wasm::HuggingFaceTB/SmolLM2-360M-Instruct',
     hfId: 'HuggingFaceTB/SmolLM2-360M-Instruct',
-    label: 'SmolLM2 360M · Ultra-Light Mobile WASM (~250 MB)',
+    label: 'SmolLM2 360M · Light Mobile WASM (~250 MB)',
     size: 0.25e9,
     mobileSafe: true,
+    iosSafe: true,
+  },
+  {
+    name: 'wasm::onnx-community/Qwen2.5-0.5B-Instruct',
+    hfId: 'onnx-community/Qwen2.5-0.5B-Instruct',
+    label: 'Qwen 2.5 0.5B · Universal Browser WASM (~380 MB)',
+    size: 0.38e9,
+    mobileSafe: true,
+    iosSafe: false,
   },
 ];
 
+export function isIOSDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 export function isMobileDevice() {
   if (typeof navigator === 'undefined') return false;
-  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '')
-    || (typeof window !== 'undefined' && window.innerWidth <= 820 && navigator.maxTouchPoints > 1);
+  return (
+    isIOSDevice() ||
+    /Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '') ||
+    (typeof window !== 'undefined' && window.innerWidth <= 820 && navigator.maxTouchPoints > 1)
+  );
+}
+
+function setCrashGuard(payload) {
+  try {
+    sessionStorage.setItem(CRASH_GUARD_KEY, JSON.stringify({ ...payload, ts: Date.now() }));
+  } catch (_) {
+    // Ignore
+  }
+}
+
+function clearCrashGuard() {
+  try {
+    sessionStorage.removeItem(CRASH_GUARD_KEY);
+  } catch (_) {
+    // Ignore
+  }
+}
+
+export function consumePreviousCrashGuard() {
+  try {
+    const raw = sessionStorage.getItem(CRASH_GUARD_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(CRASH_GUARD_KEY);
+    const parsed = JSON.parse(raw);
+    // Only treat as an active reload crash if it happened within the last 2 minutes
+    if (parsed && Date.now() - (parsed.ts || 0) < 120000) {
+      return parsed;
+    }
+    return null;
+  } catch (_) {
+    return null;
+  }
 }
 
 let webllmModule = null;
@@ -95,9 +163,7 @@ async function loadWebLLMModule() {
       lastError = err;
     }
   }
-  throw new Error(
-    `Could not load WebLLM module (${lastError?.message || 'network unavailable'}).`
-  );
+  throw new Error(`Could not load WebLLM module (${lastError?.message || 'network unavailable'}).`);
 }
 
 async function loadTransformersModule() {
@@ -111,12 +177,11 @@ async function loadTransformersModule() {
       lastError = err;
     }
   }
-  throw new Error(
-    `Could not load WebAssembly AI engine (${lastError?.message || 'network unavailable'}).`
-  );
+  throw new Error(`Could not load WebAssembly AI engine (${lastError?.message || 'network unavailable'}).`);
 }
 
 export async function checkWebGpuCapabilities() {
+  const ios = isIOSDevice();
   const mobile = isMobileDevice();
   const hasWasm = typeof WebAssembly === 'object';
 
@@ -125,12 +190,11 @@ export async function checkWebGpuCapabilities() {
       supported: hasWasm,
       webgpu: false,
       wasm: hasWasm,
+      ios,
       mobile,
       shaderF16: false,
       runtime: hasWasm ? 'wasm' : 'none',
-      reason: hasWasm
-        ? ''
-        : 'This browser does not support WebGPU or WebAssembly.',
+      reason: hasWasm ? '' : 'This browser does not support WebGPU or WebAssembly.',
     };
   }
   try {
@@ -140,6 +204,7 @@ export async function checkWebGpuCapabilities() {
         supported: hasWasm,
         webgpu: false,
         wasm: hasWasm,
+        ios,
         mobile,
         shaderF16: false,
         runtime: hasWasm ? 'wasm' : 'none',
@@ -151,6 +216,7 @@ export async function checkWebGpuCapabilities() {
       supported: true,
       webgpu: true,
       wasm: hasWasm,
+      ios,
       mobile,
       shaderF16,
       runtime: 'webgpu',
@@ -161,6 +227,7 @@ export async function checkWebGpuCapabilities() {
       supported: hasWasm,
       webgpu: false,
       wasm: hasWasm,
+      ios,
       mobile,
       shaderF16: false,
       runtime: hasWasm ? 'wasm' : 'none',
@@ -173,19 +240,34 @@ export class BrowserWebGpuAI {
   constructor() {
     this.engine = null;
     this.wasmGenerator = null;
-    this.activeRuntime = 'webgpu'; // 'webgpu' | 'wasm'
+    this.activeRuntime = 'webgpu';
     this.loadedModelId = null;
     this.isLoading = false;
+    this.previousCrash = consumePreviousCrashGuard();
     this.capabilities = {
       supported: true,
       webgpu: false,
       wasm: true,
-      mobile: false,
+      ios: isIOSDevice(),
+      mobile: isMobileDevice(),
       shaderF16: true,
       runtime: 'wasm',
       reason: '',
     };
     this.progressListeners = new Set();
+
+    // Prevent GPU memory accumulation across reloads on iOS Safari
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pagehide', () => {
+        if (this.engine && typeof this.engine.unload === 'function') {
+          try {
+            this.engine.unload();
+          } catch (_) {
+            // Ignore
+          }
+        }
+      });
+    }
   }
 
   onProgress(fn) {
@@ -209,17 +291,33 @@ export class BrowserWebGpuAI {
   }
 
   getDefaultModelId() {
+    // If iPhone just hit a Safari memory reload while loading a heavier model,
+    // step straight down to the tiniest iOS-safe model so it never crash-loops!
+    if (this.previousCrash) {
+      if (this.previousCrash.modelId && !this.previousCrash.modelId.includes('135M')) {
+        return this.capabilities.webgpu
+          ? (this.capabilities.shaderF16 ? 'SmolLM2-135M-Instruct-q0f16-MLC' : 'SmolLM2-135M-Instruct-q0f32-MLC')
+          : 'wasm::HuggingFaceTB/SmolLM2-135M-Instruct';
+      }
+      return 'wasm::HuggingFaceTB/SmolLM2-135M-Instruct';
+    }
     const models = this.getAvailableModels();
     return models[0]?.name || CURATED_WASM_MODELS[0].name;
   }
 
   getAvailableModels() {
     if (!this.capabilities.webgpu) {
-      return CURATED_WASM_MODELS.map((m) => ({
+      const wasmList = CURATED_WASM_MODELS.map((m) => ({
         name: m.name,
         label: m.label,
         size: m.size,
+        iosSafe: m.iosSafe,
       }));
+      if (!this.capabilities.ios) {
+        // Prefer Qwen 0.5B first on non-iOS WASM
+        wasmList.reverse();
+      }
+      return wasmList;
     }
 
     const useF32 = !this.capabilities.shaderF16;
@@ -228,14 +326,16 @@ export class BrowserWebGpuAI {
       label: m.label,
       size: m.size,
       mobileSafe: m.mobileSafe,
+      iosSafe: m.iosSafe,
     }));
 
-    // On mobile browsers with WebGPU, list mobile-safe compact models first so phones don't OOM!
-    if (this.capabilities.mobile) {
+    if (this.capabilities.ios) {
+      // On iPhone/iPad Safari, put ultra-light iOS-safe models first (prevents Jetsam tab reload!)
+      webgpuModels.sort((a, b) => Number(b.iosSafe) - Number(a.iosSafe) || Number(b.mobileSafe) - Number(a.mobileSafe));
+    } else if (this.capabilities.mobile) {
       webgpuModels.sort((a, b) => Number(b.mobileSafe) - Number(a.mobileSafe));
     }
 
-    // Also include universal WASM fallback models at the bottom as an explicit option
     const wasmModels = CURATED_WASM_MODELS.map((m) => ({
       name: m.name,
       label: m.label,
@@ -250,27 +350,35 @@ export class BrowserWebGpuAI {
   }
 
   resolveModelId(requestedId, availablePrebuiltIds = null) {
-    // If browser lacks WebGPU, force a WASM model
     if (!this.capabilities.webgpu) {
       if (this._isWasmModel(requestedId)) return requestedId;
-      return CURATED_WASM_MODELS[0].name;
+      return this.getDefaultModelId();
     }
 
     if (this._isWasmModel(requestedId)) {
       return requestedId;
     }
 
-    const models = this.getAvailableModels();
-    let target = requestedId || models[0].name;
+    // Protect iPhone Safari: if a saved desktop 3B/8B model was left in settings on iOS,
+    // automatically map to the iPhone-safe default so Safari doesn't OOM-reload!
+    let target = requestedId || this.getDefaultModelId();
+    if (this.capabilities.ios) {
+      const entry = CURATED_WEBGPU_MODELS.find((m) => m.name === target || m.fallbackF32 === target);
+      if (entry && !entry.iosSafe && !requestedId?.includes('force')) {
+        target = this.getDefaultModelId();
+      }
+    }
 
-    if (!this.capabilities.shaderF16 && target.includes('q4f16_1')) {
+    if (!this.capabilities.shaderF16 && (target.includes('q4f16_1') || target.includes('q0f16'))) {
       const match = CURATED_WEBGPU_MODELS.find((m) => m.name === target);
       if (match) target = match.fallbackF32;
     }
 
     if (availablePrebuiltIds && !availablePrebuiltIds.has(target)) {
       const fallback = CURATED_WEBGPU_MODELS.find(
-        (m) => availablePrebuiltIds.has(m.name) || availablePrebuiltIds.has(m.fallbackF32)
+        (m) =>
+          (!this.capabilities.ios || m.iosSafe) &&
+          (availablePrebuiltIds.has(m.name) || availablePrebuiltIds.has(m.fallbackF32))
       );
       if (fallback) {
         target = availablePrebuiltIds.has(fallback.name) ? fallback.name : fallback.fallbackF32;
@@ -281,10 +389,11 @@ export class BrowserWebGpuAI {
 
   async _loadWasmEngine(modelId) {
     const entry = CURATED_WASM_MODELS.find((m) => m.name === modelId) || CURATED_WASM_MODELS[0];
+    setCrashGuard({ runtime: 'wasm', modelId: entry.name });
     this._emitProgress({
       state: 'loading',
       progress: 0.04,
-      text: 'Initializing private WebAssembly AI (works on mobile & desktop)…',
+      text: 'Initializing compact on-device WebAssembly AI…',
       modelId: entry.name,
     });
 
@@ -292,6 +401,10 @@ export class BrowserWebGpuAI {
     if (tf.env) {
       tf.env.allowLocalModels = false;
       tf.env.useBrowserCache = true;
+      // Keep single-threaded WASM on iOS to stay well below Safari's RAM ceiling
+      if (this.capabilities.ios && tf.env.backends?.onnx?.wasm) {
+        tf.env.backends.onnx.wasm.numThreads = 1;
+      }
     }
 
     const fileProgress = new Map();
@@ -308,7 +421,7 @@ export class BrowserWebGpuAI {
           this._emitProgress({
             state: 'loading',
             progress: avg,
-            text: `Caching on-device model (${Math.round(avg * 100)}%)…`,
+            text: `Caching compact on-device model (${Math.round(avg * 100)}%)…`,
             modelId: entry.name,
           });
         } else if (info.status === 'initiate' && info.file) {
@@ -322,6 +435,7 @@ export class BrowserWebGpuAI {
       },
     });
 
+    clearCrashGuard();
     this.wasmGenerator = generator;
     this.engine = null;
     this.activeRuntime = 'wasm';
@@ -353,16 +467,17 @@ export class BrowserWebGpuAI {
 
     this.isLoading = true;
     try {
-      // Universal WASM path (used automatically on iOS/Android browsers without WebGPU)
       if (!this.capabilities.webgpu || this._isWasmModel(targetModel)) {
         return await this._loadWasmEngine(targetModel);
       }
 
-      // WebGPU path (with automatic graceful fallback to WASM if WebGPU OOMs or fails on mobile!)
+      setCrashGuard({ runtime: 'webgpu', modelId: targetModel });
       this._emitProgress({
         state: 'loading',
         progress: 0.02,
-        text: 'Initializing private WebGPU engine…',
+        text: this.capabilities.ios
+          ? 'Initializing low-memory iPhone WebGPU engine…'
+          : 'Initializing private WebGPU engine…',
         modelId: targetModel,
       });
 
@@ -384,29 +499,41 @@ export class BrowserWebGpuAI {
         }
         this.wasmGenerator = null;
 
-        const engine = await webllm.CreateMLCEngine(resolvedId, {
-          initProgressCallback: (report) => {
-            this._emitProgress({
-              state: 'loading',
-              progress: typeof report?.progress === 'number' ? report.progress : 0,
-              text: report?.text || 'Preparing on-device model…',
-              modelId: resolvedId,
-            });
-          },
-        });
+        // Shrink KV cache context window on iPhone / mobile so WebKit GPU never OOM-reloads!
+        const chatOpts = this.capabilities.ios
+          ? { context_window_size: 1024 }
+          : this.capabilities.mobile
+            ? { context_window_size: 1536 }
+            : undefined;
 
+        const engine = await webllm.CreateMLCEngine(
+          resolvedId,
+          {
+            initProgressCallback: (report) => {
+              this._emitProgress({
+                state: 'loading',
+                progress: typeof report?.progress === 'number' ? report.progress : 0,
+                text: report?.text || 'Preparing on-device model…',
+                modelId: resolvedId,
+              });
+            },
+          },
+          chatOpts
+        );
+
+        clearCrashGuard();
         this.engine = engine;
         this.activeRuntime = 'webgpu';
         this.loadedModelId = resolvedId;
         this._emitProgress({
           state: 'ready',
           progress: 1,
-          text: `Ready on-device (${resolvedId.replace(/-q4.*$/, '')})`,
+          text: `Ready on-device (${resolvedId.replace(/-q\df.*$/, '')})`,
           modelId: resolvedId,
         });
         return this.engine;
       } catch (webgpuErr) {
-        // Graceful fallback to WASM if WebGPU fails on a mobile browser
+        clearCrashGuard();
         if (this.capabilities.wasm) {
           this.capabilities.webgpu = false;
           this.capabilities.runtime = 'wasm';
@@ -415,6 +542,7 @@ export class BrowserWebGpuAI {
         throw webgpuErr;
       }
     } catch (err) {
+      clearCrashGuard();
       this._emitProgress({
         state: 'error',
         progress: 0,
@@ -429,6 +557,17 @@ export class BrowserWebGpuAI {
 
   async streamChat({ modelId, messages, signal, onToken }) {
     await this.ensureLoaded(modelId);
+
+    // On iOS/mobile, keep context compact so prefill never overwhelms mobile GPU/WASM memory
+    const safeMessages = this.capabilities.mobile
+      ? [
+          {
+            role: 'system',
+            content: String(messages[0]?.content || '').slice(0, 1400),
+          },
+          ...messages.slice(1).slice(-6),
+        ]
+      : messages;
 
     if (this.activeRuntime === 'wasm' && this.wasmGenerator) {
       const tf = await loadTransformersModule();
@@ -448,14 +587,8 @@ export class BrowserWebGpuAI {
           })
         : undefined;
 
-      // Keep prompt compact on WASM/mobile for smooth latency
-      const compactMessages = [
-        messages[0],
-        ...messages.slice(1).slice(-8),
-      ];
-
-      const output = await this.wasmGenerator(compactMessages, {
-        max_new_tokens: 260,
+      const output = await this.wasmGenerator(safeMessages, {
+        max_new_tokens: 220,
         temperature: 0.72,
         top_p: 0.9,
         do_sample: true,
@@ -476,13 +609,12 @@ export class BrowserWebGpuAI {
       return fullText.trim();
     }
 
-    // WebGPU streaming path
     const stream = await this.engine.chat.completions.create({
-      messages,
+      messages: safeMessages,
       stream: true,
       temperature: 0.72,
       top_p: 0.9,
-      max_tokens: this.capabilities.mobile ? 360 : 700,
+      max_tokens: this.capabilities.ios ? 260 : this.capabilities.mobile ? 360 : 700,
     });
 
     let fullText = '';
@@ -513,7 +645,7 @@ export class BrowserWebGpuAI {
 
     if (this.activeRuntime === 'wasm' && this.wasmGenerator) {
       const output = await this.wasmGenerator(messages, {
-        max_new_tokens: 240,
+        max_new_tokens: 220,
         temperature: 0.3,
         do_sample: false,
       });
@@ -532,7 +664,7 @@ export class BrowserWebGpuAI {
       messages,
       stream: false,
       temperature: 0.35,
-      max_tokens: 420,
+      max_tokens: 360,
     });
     const raw = reply?.choices?.[0]?.message?.content || '{}';
     const match = raw.match(/\{[\s\S]*\}/);

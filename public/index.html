@@ -32,31 +32,42 @@
       <p id="auth-subtitle" class="auth-subtitle">A quiet, private space held entirely on your device.</p>
 
       <!-- First-Time Vault Creation -->
-      <form id="setup-form" class="auth-form hidden" autocomplete="off">
+      <form id="setup-form" class="auth-form hidden" autocomplete="on">
+        <input class="sr-only" type="text" name="username" autocomplete="username" value="stillwater-vault" tabindex="-1" aria-hidden="true" readonly />
         <div class="field">
           <label for="setup-name">What would you like to be called? <span class="muted">(optional)</span></label>
-          <input id="setup-name" type="text" maxlength="60" placeholder="Your first name or nickname" />
+          <input id="setup-name" name="preferredName" type="text" maxlength="60" placeholder="Your first name or nickname" autocomplete="given-name" />
         </div>
         <div class="field">
           <label for="setup-passphrase">Create your private passphrase</label>
-          <input id="setup-passphrase" type="password" minlength="8" required placeholder="At least 8 characters" />
+          <div class="password-wrap">
+            <input id="setup-passphrase" name="password" type="password" minlength="8" required placeholder="At least 8 characters" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
+            <button type="button" class="pw-toggle-btn" data-toggle-pw="setup-passphrase" aria-label="Show passphrase">Show</button>
+          </div>
         </div>
         <div class="field">
           <label for="setup-passphrase-confirm">Confirm passphrase</label>
-          <input id="setup-passphrase-confirm" type="password" minlength="8" required placeholder="Re-enter your passphrase" />
+          <div class="password-wrap">
+            <input id="setup-passphrase-confirm" name="confirmPassword" type="password" minlength="8" required placeholder="Re-enter your passphrase" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
+            <button type="button" class="pw-toggle-btn" data-toggle-pw="setup-passphrase-confirm" aria-label="Show confirm passphrase">Show</button>
+          </div>
         </div>
         <p class="auth-hint">
-          Your passphrase encrypts all conversations, somatic logs, and memory notes locally with AES-256-GCM. Because nothing is ever sent to any cloud, there is no external password reset—keep your passphrase somewhere safe.
+          Your passphrase encrypts all conversations, somatic logs, and memory notes locally with AES-256-GCM. On iPhone, open in regular Safari (not Private Browsing) and tap “Save Password” so Face ID remembers your passphrase safely.
         </p>
         <p id="setup-error" class="form-error hidden" role="alert"></p>
         <button id="setup-submit" type="submit" class="btn btn-primary btn-full">Create Private Sanctuary</button>
       </form>
 
       <!-- Returning Unlock -->
-      <form id="unlock-form" class="auth-form hidden" autocomplete="off">
+      <form id="unlock-form" class="auth-form hidden" autocomplete="on">
+        <input class="sr-only" type="text" name="username" autocomplete="username" value="stillwater-vault" tabindex="-1" aria-hidden="true" readonly />
         <div class="field">
           <label for="unlock-passphrase">Enter your passphrase</label>
-          <input id="unlock-passphrase" type="password" required placeholder="Private vault passphrase" />
+          <div class="password-wrap">
+            <input id="unlock-passphrase" name="password" type="password" required placeholder="Private vault passphrase" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
+            <button type="button" class="pw-toggle-btn" data-toggle-pw="unlock-passphrase" aria-label="Show passphrase">Show</button>
+          </div>
         </div>
         <p id="unlock-error" class="form-error hidden" role="alert"></p>
         <button id="unlock-submit" type="submit" class="btn btn-primary btn-full">Unlock Sanctuary</button>

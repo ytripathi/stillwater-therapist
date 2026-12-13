@@ -171,7 +171,9 @@ export class StillwaterBackend {
       ai: {
         engineName: caps.webgpu ? 'In-Browser WebGPU AI' : 'In-Browser Mobile WASM AI',
         runtime: caps.runtime || 'wasm',
+        ios: Boolean(caps.ios),
         mobile: Boolean(caps.mobile),
+        previousCrash: this.webGpuAI.previousCrash || null,
         running: caps.supported && Boolean(this.webGpuAI.loadedModelId),
         loaded: Boolean(this.webGpuAI.loadedModelId),
         loadedModelId: this.webGpuAI.loadedModelId || '',
@@ -236,8 +238,15 @@ export class StillwaterBackend {
     if (this.mode !== 'browser-webgpu') return true;
     this.touchActivity();
     const settings = this.vault.isUnlocked() ? await this.vault.getSettings() : null;
-    const target = modelId || settings?.model || this.webGpuAI.getAvailableModels()[0].name;
+    let target = modelId || settings?.model || this.webGpuAI.getDefaultModelId();
+    if (this.webGpuAI.previousCrash && target === this.webGpuAI.previousCrash.modelId) {
+      target = this.webGpuAI.getDefaultModelId();
+      if (this.vault.isUnlocked()) {
+        await this.vault.saveSettings({ model: target });
+      }
+    }
     await this.webGpuAI.ensureLoaded(target);
+    this.webGpuAI.previousCrash = null;
     return true;
   }
 
