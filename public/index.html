@@ -61,6 +61,12 @@
         <span id="auth-ai-pill" class="pill">Checking On-Device AI…</span>
         <span class="pill">Zero Third-Party Sharing</span>
       </div>
+
+      <div class="auth-about-row">
+        <button id="btn-auth-about" class="link-btn" type="button">
+          How Stillwater works &amp; protects your privacy
+        </button>
+      </div>
     </div>
   </main>
 
@@ -106,6 +112,10 @@
         <button id="btn-open-settings" class="tool-btn" type="button">
           <span class="tool-icon" aria-hidden="true">⚙</span>
           <span>Privacy &amp; Settings</span>
+        </button>
+        <button id="btn-open-about" class="tool-btn" type="button">
+          <span class="tool-icon" aria-hidden="true">✦</span>
+          <span>About Stillwater</span>
         </button>
       </div>
 
@@ -232,6 +242,101 @@
         <div id="composer-footnote" class="composer-footnote">
           Encrypted locally on this device with AES-256-GCM · On-device AI · AI companion, not a licensed clinician
         </div>
+
+        <!-- Interactive Comforting Companion: Milo the Calm Studio Cat -->
+        <div id="companion-widget" class="companion-widget" aria-live="polite">
+        <div id="companion-bubble" class="companion-bubble hidden" role="status">
+          <p id="companion-speech" class="companion-speech"></p>
+          <button id="btn-companion-breathe" class="companion-breathe-link" type="button">
+            Take a slow breath →
+          </button>
+        </div>
+
+        <div id="companion-stage" class="companion-stage">
+          <button id="btn-companion-tuck" class="companion-tuck-btn" type="button" title="Tuck Milo away" aria-label="Minimize companion">
+            –
+          </button>
+          <button id="btn-pet-milo" class="milo-button" type="button" title="Pet Milo for a quiet moment of comfort" aria-label="Pet Milo, your calming studio cat">
+            <div class="milo-hearts" id="milo-hearts" aria-hidden="true"></div>
+            <svg class="milo-svg" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Soft sage linen cushion -->
+              <ellipse cx="60" cy="88" rx="46" ry="11" class="milo-cushion"/>
+              <ellipse cx="60" cy="86" rx="38" ry="7.5" class="milo-cushion-top"/>
+
+              <!-- Gently swaying tail -->
+              <path class="milo-tail" d="M88 78 C104 76, 111 63, 104 54 C100 49, 93 52, 95 57 C97 62, 93 69, 85 71" stroke-width="7.5" stroke-linecap="round"/>
+
+              <!-- Breathing body & head group -->
+              <g class="milo-body-group">
+                <!-- Curled warm body -->
+                <ellipse cx="59" cy="69" rx="32" ry="21" class="milo-fur"/>
+                <!-- Cream tummy patch -->
+                <ellipse cx="55" cy="74" rx="18" ry="12" class="milo-cream"/>
+                <!-- Subtle warm tabby back stripes -->
+                <path d="M68 53 C72 56, 74 60, 72 64" class="milo-stripe" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M76 57 C80 60, 81 64, 79 68" class="milo-stripe" stroke-width="2.4" stroke-linecap="round"/>
+
+                <!-- Sage comfort collar -->
+                <path d="M36 62 Q54 71 72 62" class="milo-collar" stroke-width="4.2" stroke-linecap="round"/>
+                <circle cx="54" cy="67" r="2.6" class="milo-bell"/>
+
+                <!-- Little tucked paws -->
+                <ellipse cx="45" cy="83" rx="8.5" ry="5" class="milo-cream"/>
+                <ellipse cx="64" cy="83" rx="8.5" ry="5" class="milo-cream"/>
+
+                <!-- Head & ears group -->
+                <g class="milo-head-group">
+                  <!-- Left ear -->
+                  <path class="milo-ear milo-ear-left" d="M34 40 L29 19 L47 29 Z"/>
+                  <path class="milo-ear-inner" d="M35 37 L32.5 24 L43.5 30.5 Z"/>
+                  <!-- Right ear -->
+                  <path class="milo-ear milo-ear-right" d="M74 40 L79 19 L61 29 Z"/>
+                  <path class="milo-ear-inner" d="M73 37 L75.5 24 L64.5 30.5 Z"/>
+
+                  <!-- Round gentle head -->
+                  <ellipse cx="54" cy="44" rx="24" ry="20" class="milo-fur"/>
+                  <!-- Forehead tabby marks -->
+                  <path d="M54 25 L54 31" class="milo-stripe" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M48 26.5 L49.5 31.5" class="milo-stripe" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M60 26.5 L58.5 31.5" class="milo-stripe" stroke-width="2" stroke-linecap="round"/>
+
+                  <!-- Soft rosy cheeks -->
+                  <ellipse cx="38" cy="49" rx="4.2" ry="2.5" class="milo-cheek"/>
+                  <ellipse cx="70" cy="49" rx="4.2" ry="2.5" class="milo-cheek"/>
+
+                  <!-- Open / gently blinking eyes -->
+                  <g class="milo-eyes-open">
+                    <circle cx="44" cy="43" r="3.1" class="milo-eye"/>
+                    <circle cx="45" cy="41.9" r="1" fill="#FCFBF8"/>
+                    <circle cx="64" cy="43" r="3.1" class="milo-eye"/>
+                    <circle cx="65" cy="41.9" r="1" fill="#FCFBF8"/>
+                  </g>
+
+                  <!-- Happy purring crescent eyes (shown when petted!) -->
+                  <g class="milo-eyes-happy">
+                    <path d="M39.5 44 Q44 39.5 48.5 44" class="milo-eye-arc" stroke-width="2.3" stroke-linecap="round"/>
+                    <path d="M59.5 44 Q64 39.5 68.5 44" class="milo-eye-arc" stroke-width="2.3" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Tiny nose & calm smile -->
+                  <polygon points="54,48.8 51.6,46.4 56.4,46.4" class="milo-nose"/>
+                  <path d="M54 49 Q51.5 52 48.8 50.8 M54 49 Q56.5 52 59.2 50.8" class="milo-mouth" stroke-width="1.6" stroke-linecap="round"/>
+
+                  <!-- Whiskers -->
+                  <path d="M34 46 L23 44.5 M34 49.5 L24 51" class="milo-whisker" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M74 46 L85 44.5 M74 49.5 L84 51" class="milo-whisker" stroke-width="1.2" stroke-linecap="round"/>
+                </g>
+              </g>
+            </svg>
+            <span id="companion-caption" class="companion-caption">Milo · tap to pet</span>
+          </button>
+        </div>
+
+        <!-- Tucked minimized pill -->
+        <button id="btn-companion-wake" class="companion-wake-pill hidden" type="button" title="Bring Milo back">
+          <span aria-hidden="true">🐾</span> Milo
+        </button>
+      </div>
       </footer>
     </section>
   </div>
@@ -475,6 +580,75 @@
         <p class="crisis-warm-note">
           Even sending a short message to a trusted friend, family member, or doctor—just saying <em>“I’m having a really hard time and could use some company”</em>—is a brave, worthy step.
         </p>
+      </div>
+    </div>
+
+    <!-- 6. ABOUT STILLWATER (END-USER GUIDE) MODAL -->
+    <div id="modal-about" class="modal-panel modal-about hidden">
+      <div class="modal-header">
+        <div>
+          <h3>About Stillwater</h3>
+          <p class="modal-sub">A warm, private space built to support your emotional wellbeing—without ever sharing your words with anyone else.</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body about-stack">
+        <section class="about-card">
+          <h4>What Stillwater Is</h4>
+          <p>
+            Stillwater is your quiet, non-judgmental personal therapy companion. Whether you’re untangling a stressful day, noticing old relationship patterns, feeling overwhelmed in your body, or practicing self-compassion, Stillwater meets you with calm empathy—validating how you feel first instead of rushing to hand you a checklist.
+          </p>
+          <p>
+            Its guidance gently draws from evidence-based practices—including Attachment Theory, Somatic Experiencing &amp; Trauma-Informed Care, Acceptance &amp; Commitment Therapy (ACT), Emotion-Focused Therapy (EFT), Schema Therapy, and Shame Resilience—explained in everyday, human language.
+          </p>
+        </section>
+
+        <section class="about-card about-card-sage">
+          <h4>How Your Data Stays 100% Private</h4>
+          <ul class="about-list">
+            <li><strong>Locked with AES-256-GCM encryption:</strong> Every message, memory note, and body check-in is scrambled using your private passphrase before it is saved on your device.</li>
+            <li><strong>Never leaves your device:</strong> There are no cloud accounts, no remote databases, no analytics, and no third-party AI servers reading your chats. In the web app, both your encrypted vault (<code>IndexedDB</code>) and the AI model (WebGPU) run directly inside your browser. On your Mac desktop setup, everything stays in a local encrypted SQLite vault with local Ollama.</li>
+            <li><strong>Your passphrase stays with you:</strong> Because no server holds your key, nobody—not even the app’s creator—can read your vault or reset your passphrase. Keep your passphrase somewhere safe, and click <strong>Lock Vault</strong> anytime to immediately wipe the key from memory.</li>
+            <li><strong>Full ownership:</strong> Inside <strong>Privacy &amp; Settings</strong>, you can download a local JSON backup of your notes or permanently erase every byte from your device in one step.</li>
+          </ul>
+        </section>
+
+        <section class="about-card">
+          <h4>How to Interact &amp; Use Each Tool</h4>
+          <div class="about-features-grid">
+            <div class="about-feature">
+              <div class="about-feature-title">💬 Speak Freely at Your Own Pace</div>
+              <p>Type whatever is on your mind—messy, tired, or half-formed. Stillwater listens first and usually ends with one gentle question to help you reflect without feeling overwhelmed.</p>
+            </div>
+            <div class="about-feature">
+              <div class="about-feature-title">◎ Body &amp; Somatic Cues</div>
+              <p>Tap <strong>◎ Body cues</strong> in the message bar (like <em>tight throat</em>, <em>heavy chest</em>, or <em>exhaustion</em>) so Stillwater responds with nervous-system awareness, or log sensations in your encrypted Somatic Log.</p>
+            </div>
+            <div class="about-feature">
+              <div class="about-feature-title">◇ Continuity Memory</div>
+              <p>Click <strong>Save to Memory</strong> after a conversation—or add notes manually—so Stillwater remembers recurring patterns, personal context, and milestones across sessions. You can edit or delete any note anytime.</p>
+            </div>
+            <div class="about-feature">
+              <div class="about-feature-title">〰 Grounding &amp; Breath</div>
+              <p>Open the Grounding Sanctuary anytime for an animated breathing pacer (Physiological Sigh, Box Breathing, 4-7-8), a 5-4-3-2-1 sensory reset, or gentle somatic release exercises.</p>
+            </div>
+            <div class="about-feature">
+              <div class="about-feature-title">🐾 Milo, Your Quiet Companion</div>
+              <p>Tap or pet Milo in the corner whenever you want a soft, grounding reminder—or click <strong>–</strong> to tuck Milo away if you prefer a minimal screen.</p>
+            </div>
+            <div class="about-feature">
+              <div class="about-feature-title">◐ Warm Linen &amp; Quiet Dusk</div>
+              <p>Switch between soothing daytime paper tones and deep evening dusk mode anytime from the top-right corner.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="about-card about-card-warm">
+          <h4>Important Care &amp; Safety Note</h4>
+          <p>
+            Stillwater is an AI emotional support companion—not a licensed therapist, doctor, or emergency service. If you ever feel hopeless, unsafe, or have thoughts of harming yourself, Stillwater will pause immediately and show free, confidential 24/7 crisis helplines (<strong>Tele-MANAS: 14416 / 1800-891-4416</strong>, <strong>Vandrevala Foundation: +91 9999 666 555</strong>, and <strong>findahelpline.com</strong>). You can also open those numbers anytime via <strong>Need immediate support?</strong> in the sidebar.
+          </p>
+        </section>
       </div>
     </div>
 

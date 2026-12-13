@@ -702,6 +702,7 @@ async function sendChatMessage(rawContent) {
             const msgList = $('message-list');
             const assistantRow = streamingBubble.parentElement;
             msgList.insertBefore(createCrisisCardNode(meta.crisisResources || []), assistantRow);
+            showMiloBubble('You’re not alone. Please reach out to someone who can be right there with you.', 9000);
             scrollToBottom();
           }
         },
@@ -749,10 +750,104 @@ async function sendChatMessage(rawContent) {
   }
 }
 
+const MILO_WHISPERS = [
+  'Purrr… take your time. I’m right here with you.',
+  'Drop your shoulders a little. You don’t have to brace right now.',
+  'Slow blink—you’re safe in this space.',
+  'Unclench your jaw for a second. I’ll keep watch.',
+  'No rush at all. Even one quiet breath counts.',
+  'You don’t have to earn your rest today.',
+  'Rest your feet on the floor for a moment. I’m curled right here.',
+];
+
+let miloWhisperIdx = 0;
+let miloPurrTimer = null;
+let miloBubbleTimer = null;
+
+function setMiloState(mode) {
+  const widget = $('companion-widget');
+  if (!widget) return;
+  widget.classList.remove('listening', 'purring');
+  const caption = $('companion-caption');
+  if (mode === 'listening') {
+    widget.classList.add('listening');
+    if (caption) caption.textContent = 'Milo · listening closely';
+  } else if (mode === 'purring') {
+    widget.classList.add('purring');
+    if (caption) caption.textContent = 'Milo · purring softly';
+  } else {
+    if (caption) caption.textContent = 'Milo · tap to pet';
+  }
+}
+
+function showMiloBubble(text, durationMs = 6500) {
+  const bubble = $('companion-bubble');
+  const speech = $('companion-speech');
+  if (!bubble || !speech) return;
+  speech.textContent = text;
+  bubble.classList.remove('hidden');
+  clearTimeout(miloBubbleTimer);
+  miloBubbleTimer = setTimeout(() => {
+    bubble.classList.add('hidden');
+  }, durationMs);
+}
+
+function spawnMiloHearts() {
+  const container = $('milo-hearts');
+  if (!container) return;
+  const symbols = ['♡', '✦', '♡'];
+  symbols.forEach((sym, i) => {
+    const el = document.createElement('span');
+    el.className = `milo-heart milo-heart-${i}`;
+    el.textContent = sym;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 1600);
+  });
+}
+
+function petMilo() {
+  setMiloState('purring');
+  spawnMiloHearts();
+  const msg = MILO_WHISPERS[miloWhisperIdx % MILO_WHISPERS.length];
+  miloWhisperIdx += 1;
+  showMiloBubble(msg, 6500);
+  clearTimeout(miloPurrTimer);
+  miloPurrTimer = setTimeout(() => {
+    setMiloState(state.isStreaming ? 'listening' : 'idle');
+  }, 2400);
+}
+
+function setMiloTucked(tucked) {
+  const stage = $('companion-stage');
+  const wake = $('btn-companion-wake');
+  const bubble = $('companion-bubble');
+  if (!stage || !wake) return;
+  stage.classList.toggle('hidden', tucked);
+  wake.classList.toggle('hidden', !tucked);
+  if (tucked && bubble) bubble.classList.add('hidden');
+  try {
+    localStorage.setItem('stillwater_milo_tucked', tucked ? '1' : '0');
+  } catch (_) {
+    // Ignore storage errors
+  }
+}
+
+function initMiloCompanion() {
+  try {
+    const saved = localStorage.getItem('stillwater_milo_tucked');
+    if (saved === '1') {
+      setMiloTucked(true);
+    }
+  } catch (_) {
+    // Ignore
+  }
+}
+
 function setStreamingState(active) {
   state.isStreaming = active;
   $('btn-send').disabled = active;
   $('btn-stop-stream').classList.toggle('hidden', !active);
+  setMiloState(active ? 'listening' : 'idle');
 }
 
 // =========================================================
@@ -1222,6 +1317,21 @@ function bindEvents() {
 
   $('btn-open-crisis').addEventListener('click', () => openModal('modal-crisis'));
 
+  $('btn-open-about').addEventListener('click', () => openModal('modal-about'));
+  $('btn-auth-about').addEventListener('click', () => openModal('modal-about'));
+
+  // Milo interactive companion events
+  $('btn-pet-milo').addEventListener('click', () => petMilo());
+  $('btn-companion-tuck').addEventListener('click', () => setMiloTucked(true));
+  $('btn-companion-wake').addEventListener('click', () => {
+    setMiloTucked(false);
+    petMilo();
+  });
+  $('btn-companion-breathe').addEventListener('click', () => {
+    $('companion-bubble').classList.add('hidden');
+    openModal('modal-grounding');
+  });
+
   // Close modals
   document.querySelectorAll('.modal-close').forEach((btn) => btn.addEventListener('click', closeAllModals));
   $('modal-backdrop').addEventListener('click', (e) => {
@@ -1390,6 +1500,7 @@ function bindEvents() {
 // Initialize
 async function boot() {
   renderSomaticChipGroups();
+  initMiloCompanion();
   bindEvents();
   await backend.detectMode();
   await refreshStatus();
