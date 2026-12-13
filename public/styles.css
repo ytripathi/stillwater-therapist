@@ -1,4 +1,48 @@
-:root {
+:root,
+[data-theme="peach"],
+[data-theme="light"] {
+  /* Soft Peach Blossom Palette (Default) */
+  --bg: #fdf6f1;
+  --bg-sidebar: #f8ece3;
+  --bg-card: #fffcfa;
+  --bg-elevated: #ffffff;
+  --bg-user-bubble: #fcece2;
+  --bg-soft: #f4e4d9;
+  --border: #ecd7c9;
+  --border-subtle: #f3e4da;
+
+  --ink: #352a26;
+  --ink-secondary: #68554d;
+  --ink-muted: #937d73;
+
+  --accent: #d47e63;
+  --accent-hover: #c06a50;
+  --accent-soft: #fbe6da;
+
+  --warm: #c5727b;
+  --warm-soft: #faeae8;
+
+  --crisis-bg: #f9eae6;
+  --crisis-border: #e0b4a9;
+  --crisis-ink: #843d31;
+
+  --danger: #a84237;
+  --danger-bg: #faeae8;
+
+  --shadow-sm: 0 1px 3px rgba(53, 42, 38, 0.05);
+  --shadow-md: 0 10px 30px rgba(53, 42, 38, 0.08);
+  --shadow-lg: 0 24px 60px rgba(53, 42, 38, 0.14);
+
+  --font-serif: 'Iowan Old Style', 'New York', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+
+[data-theme="sage"] {
   /* Warm Organic Linen & Sage Palette */
   --bg: #f6f3ec;
   --bg-sidebar: #efeae0;
@@ -26,47 +70,66 @@
 
   --danger: #9f4338;
   --danger-bg: #f8ecea;
+}
 
-  --shadow-sm: 0 1px 3px rgba(44, 42, 39, 0.05);
-  --shadow-md: 0 10px 30px rgba(44, 42, 39, 0.08);
-  --shadow-lg: 0 24px 60px rgba(44, 42, 39, 0.14);
+[data-theme="lavender"] {
+  /* Soft Lavender Mist Palette */
+  --bg: #f8f6fc;
+  --bg-sidebar: #efeaf7;
+  --bg-card: #fdfcff;
+  --bg-elevated: #ffffff;
+  --bg-user-bubble: #eee7f8;
+  --bg-soft: #e9e2f3;
+  --border: #ded5ec;
+  --border-subtle: #eae3f4;
 
-  --font-serif: 'Iowan Old Style', 'New York', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --ink: #2e2938;
+  --ink-secondary: #5d556c;
+  --ink-muted: #847b95;
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  --accent: #7f6aa6;
+  --accent-hover: #6d5894;
+  --accent-soft: #ebe3f7;
+
+  --warm: #c27c8e;
+  --warm-soft: #f8ebf0;
+
+  --crisis-bg: #f8eae8;
+  --crisis-border: #dfb7b2;
+  --crisis-ink: #843f3a;
+
+  --danger: #a2423d;
+  --danger-bg: #f9ebea;
 }
 
 [data-theme="dark"] {
-  --bg: #191d1b;
-  --bg-sidebar: #1f2421;
-  --bg-card: #242a26;
-  --bg-elevated: #2b312d;
-  --bg-user-bubble: #2a3931;
-  --bg-soft: #2c332f;
-  --border: #363e39;
-  --border-subtle: #2b322e;
+  /* Quiet Dusk (Warm Charcoal & Soft Peach) */
+  --bg: #1d1918;
+  --bg-sidebar: #241f1e;
+  --bg-card: #2a2422;
+  --bg-elevated: #322b29;
+  --bg-user-bubble: #3b2d28;
+  --bg-soft: #352d2b;
+  --border: #433936;
+  --border-subtle: #322a28;
 
-  --ink: #eae6de;
-  --ink-secondary: #c1bdb3;
-  --ink-muted: #8f8b81;
+  --ink: #f0e8e3;
+  --ink-secondary: #cbbdb5;
+  --ink-muted: #9b8c84;
 
-  --accent: #7ea38e;
-  --accent-hover: #90b49f;
-  --accent-soft: #26362d;
+  --accent: #e39a81;
+  --accent-hover: #eeac95;
+  --accent-soft: #3a2a25;
 
-  --warm: #cf9677;
-  --warm-soft: #352922;
+  --warm: #d9959b;
+  --warm-soft: #372628;
 
-  --crisis-bg: #322320;
-  --crisis-border: #6b433a;
-  --crisis-ink: #f1beb3;
+  --crisis-bg: #352321;
+  --crisis-border: #734740;
+  --crisis-ink: #f4c1b7;
 
-  --danger: #d9776b;
-  --danger-bg: #34211f;
+  --danger: #e07b70;
+  --danger-bg: #362220;
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
@@ -1249,7 +1312,7 @@ textarea:focus {
   width: 140px;
   height: 140px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--accent-soft) 20%, rgba(82, 112, 96, 0.22) 100%);
+  background: radial-gradient(circle, var(--accent-soft) 25%, var(--warm-soft) 100%);
   border: 1.5px solid var(--accent);
   display: flex;
   align-items: center;
@@ -1507,7 +1570,7 @@ textarea:focus {
 }
 
 /* =========================================================
-   INTERACTIVE COMPANION: MILO THE CALM STUDIO CAT
+   INTERACTIVE COMPANIONS: MOCHI (SHIH TZU), LUNA (PERSIAN), MILO (TABBY)
    ========================================================= */
 .companion-widget {
   position: absolute;
@@ -1526,7 +1589,7 @@ textarea:focus {
 }
 
 .companion-bubble {
-  max-width: 245px;
+  max-width: 250px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -1564,67 +1627,73 @@ textarea:focus {
   align-items: center;
 }
 
-.companion-tuck-btn {
+.companion-mini-controls {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  z-index: 2;
+  top: -6px;
+  right: -4px;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.companion-stage:hover .companion-mini-controls,
+.companion-stage:focus-within .companion-mini-controls {
+  opacity: 1;
+}
+
+.companion-ctrl-btn {
   width: 22px;
   height: 22px;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.18s ease, background 0.15s ease, color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.companion-stage:hover .companion-tuck-btn,
-.companion-stage:focus-within .companion-tuck-btn {
-  opacity: 1;
-}
-
-.companion-tuck-btn:hover {
-  background: var(--bg-soft);
+.companion-ctrl-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
   color: var(--ink);
 }
 
-.milo-button {
+.pet-button {
   position: relative;
-  background: rgba(252, 251, 248, 0.88);
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  border-radius: 18px;
-  padding: 8px 10px 6px;
+  border-radius: 20px;
+  padding: 8px 11px 6px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(6px);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-[data-theme="dark"] .milo-button {
-  background: rgba(36, 42, 38, 0.9);
-}
-
-.milo-button:hover {
+.pet-button:hover {
   transform: translateY(-2px);
   border-color: var(--accent);
   box-shadow: var(--shadow-md);
 }
 
-.milo-button:active {
+.pet-button:active {
   transform: scale(0.97);
 }
 
-.milo-svg {
-  width: 86px;
-  height: 74px;
+.pet-svg {
+  width: 90px;
+  height: 80px;
   overflow: visible;
 }
 
@@ -1634,101 +1703,132 @@ textarea:focus {
   letter-spacing: 0.01em;
 }
 
-/* Milo SVG palette */
-.milo-cushion { fill: var(--accent-soft); }
-.milo-cushion-top { fill: var(--accent); opacity: 0.22; }
+/* Shared pet palette */
+.pet-cushion { fill: var(--accent-soft); }
+.pet-cushion-top { fill: var(--accent); opacity: 0.22; }
+.pet-collar { stroke: var(--accent); fill: none; }
+.pet-charm { fill: #f1ce83; }
+.pet-bow { fill: var(--accent); }
+.pet-bow-center { fill: var(--warm); }
+.pet-cheek { fill: #f29ca3; opacity: 0.52; }
+.pet-eye-dark { fill: #2f2523; }
+.pet-eye-arc { stroke: #3b2d2a; fill: none; }
+.pet-lash { stroke: #2f2523; fill: none; }
+.pet-mouth { stroke: #5a4640; fill: none; }
+.pet-whisker { stroke: #8a756c; opacity: 0.55; }
+.pet-tongue { fill: #f08d95; }
+
+/* Mochi (Shih Tzu) palette */
+.shih-white { fill: #fffaf5; stroke: #ebd8c8; stroke-width: 1; }
+.shih-cream { fill: #f8eadc; }
+.shih-honey { fill: #d9a173; }
+.shih-honey-soft { fill: #e6b891; opacity: 0.72; }
+.shih-tail { stroke: #f2dfd0; fill: none; }
+.shih-iris { fill: #6e4a38; }
+.shih-nose { fill: #45342e; }
+
+/* Luna (Anime Persian Cat) palette */
+.persian-fur { fill: #fff8f3; stroke: #ecdad0; stroke-width: 1; }
+.persian-cloud { fill: #ffffff; }
+.persian-tail { stroke: #f9ebe2; fill: none; }
+.persian-ear-inner { fill: #f6c6cb; }
+.persian-iris { fill: #7f95c9; }
+.persian-nose { fill: #ec9aa4; }
+
+/* Milo (Cozy Tabby Cat) palette */
 .milo-fur { fill: #d89b72; }
 .milo-cream { fill: #f7efe4; }
 .milo-stripe { stroke: #b87951; fill: none; }
-.milo-collar { stroke: var(--accent); fill: none; }
-.milo-bell { fill: #e3c27a; }
 .milo-ear { fill: #d89b72; }
 .milo-ear-inner { fill: #ebc2ab; }
-.milo-cheek { fill: #e59e8c; opacity: 0.55; }
-.milo-eye { fill: #37322d; }
-.milo-eye-arc { stroke: #37322d; fill: none; }
 .milo-nose { fill: #c67c6b; }
-.milo-mouth { stroke: #5a4b41; fill: none; }
-.milo-whisker { stroke: #7b695c; opacity: 0.55; }
 .milo-tail { stroke: #cf9168; fill: none; }
 
+[data-theme="dark"] .shih-white { fill: #efe4da; stroke: #6b5950; }
+[data-theme="dark"] .shih-cream { fill: #e3d1c1; }
+[data-theme="dark"] .shih-tail { stroke: #dfd0c2; }
+[data-theme="dark"] .persian-fur { fill: #efe7e3; stroke: #6c5e59; }
+[data-theme="dark"] .persian-cloud { fill: #f7f1ee; }
+[data-theme="dark"] .persian-tail { stroke: #e6dbd6; }
 [data-theme="dark"] .milo-fur { fill: #c48a64; }
 [data-theme="dark"] .milo-cream { fill: #e6dacb; }
 [data-theme="dark"] .milo-tail { stroke: #ba815c; }
-[data-theme="dark"] .milo-eye { fill: #23201d; }
-[data-theme="dark"] .milo-eye-arc { stroke: #23201d; }
 
-/* Milo calm breathing & blinking animations */
-.milo-body-group {
-  transform-origin: 59px 84px;
-  animation: miloBreathe 4.6s ease-in-out infinite;
+/* Calm breathing, wagging & slow blinking animations */
+.pet-body-group {
+  transform-origin: 62px 88px;
+  animation: petBreathe 4.6s ease-in-out infinite;
 }
 
-.milo-tail {
+.pet-tail {
   transform-origin: 86px 76px;
-  animation: miloTailSway 5.4s ease-in-out infinite;
+  animation: petTailSway 4.8s ease-in-out infinite;
 }
 
-.milo-eyes-open {
-  transform-origin: 54px 43px;
-  animation: miloSlowBlink 6.4s ease-in-out infinite;
+.pet-eyes-open {
+  transform-origin: 60px 47px;
+  animation: petSlowBlink 6.2s ease-in-out infinite;
 }
 
-.milo-eyes-happy {
+.pet-eyes-happy {
   opacity: 0;
   transition: opacity 0.2s ease;
 }
 
-/* Purring / petted state */
-.companion-widget.purring .milo-eyes-open {
+/* Happy / Petted state */
+.companion-widget.purring .pet-eyes-open {
   opacity: 0;
   animation: none;
 }
 
-.companion-widget.purring .milo-eyes-happy {
+.companion-widget.purring .pet-eyes-happy {
   opacity: 1;
 }
 
-.companion-widget.purring .milo-body-group {
-  animation: miloPurr 0.45s ease-in-out infinite;
+.companion-widget.purring .pet-body-group {
+  animation: petHappyBounce 0.48s ease-in-out infinite;
+}
+
+.companion-widget.purring .pet-tail {
+  animation: petTailWagFast 0.42s ease-in-out infinite;
 }
 
 /* Attentive listening state while Stillwater responds */
-.companion-widget.listening .milo-head-group {
-  transform-origin: 54px 50px;
-  transform: rotate(-3deg) translateY(-1px);
+.companion-widget.listening .pet-head-group {
+  transform-origin: 60px 54px;
+  transform: rotate(-3.5deg) translateY(-1px);
   transition: transform 0.35s ease;
 }
 
-.companion-widget.listening .milo-ear-left {
-  transform-origin: 38px 34px;
-  transform: rotate(-5deg);
+.companion-widget.listening .pet-ear-left {
+  transform-origin: 36px 40px;
+  transform: rotate(-6deg);
 }
 
-.companion-widget.listening .milo-ear-right {
-  transform-origin: 70px 34px;
-  transform: rotate(5deg);
+.companion-widget.listening .pet-ear-right {
+  transform-origin: 84px 40px;
+  transform: rotate(6deg);
 }
 
 /* Floating warmth hearts on pet */
-.milo-hearts {
+.pet-hearts {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: visible;
 }
 
-.milo-heart {
+.pet-heart {
   position: absolute;
   left: 50%;
-  top: 14px;
+  top: 12px;
   font-size: 13px;
-  color: var(--warm);
-  animation: miloFloatHeart 1.35s ease-out forwards;
+  color: var(--accent);
+  animation: petFloatHeart 1.35s ease-out forwards;
 }
-.milo-heart-0 { --drift: -16px; animation-delay: 0ms; }
-.milo-heart-1 { --drift: 4px; animation-delay: 110ms; }
-.milo-heart-2 { --drift: 18px; animation-delay: 220ms; }
+.pet-heart-0 { --drift: -18px; animation-delay: 0ms; }
+.pet-heart-1 { --drift: 3px; animation-delay: 110ms; }
+.pet-heart-2 { --drift: 19px; animation-delay: 220ms; }
 
 .companion-wake-pill {
   background: var(--bg-card);
@@ -1750,36 +1850,41 @@ textarea:focus {
   color: var(--ink);
 }
 
-@keyframes miloBreathe {
+@keyframes petBreathe {
   0%, 100% { transform: scaleY(1) scaleX(1); }
   50% { transform: scaleY(1.032) scaleX(1.012); }
 }
 
-@keyframes miloPurr {
+@keyframes petHappyBounce {
   0%, 100% { transform: translateY(0) scaleY(1); }
-  50% { transform: translateY(-1.2px) scaleY(1.022); }
+  50% { transform: translateY(-1.5px) scaleY(1.025); }
 }
 
-@keyframes miloTailSway {
+@keyframes petTailSway {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(6deg); }
+  50% { transform: rotate(7deg); }
 }
 
-@keyframes miloSlowBlink {
+@keyframes petTailWagFast {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(12deg); }
+}
+
+@keyframes petSlowBlink {
   0%, 44%, 52%, 100% { transform: scaleY(1); }
   48% { transform: scaleY(0.08); }
 }
 
-@keyframes miloFloatHeart {
+@keyframes petFloatHeart {
   0% { opacity: 0; transform: translate(-50%, 4px) scale(0.7); }
   20% { opacity: 0.95; }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--drift, 0px)), -34px) scale(1.1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--drift, 0px)), -36px) scale(1.12); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .milo-body-group,
-  .milo-tail,
-  .milo-eyes-open,
+  .pet-body-group,
+  .pet-tail,
+  .pet-eyes-open,
   .emblem-ring-outer,
   .emblem-ring-inner {
     animation: none;
@@ -1811,9 +1916,9 @@ textarea:focus {
     right: 12px;
     bottom: calc(100% + 10px);
   }
-  .milo-svg {
-    width: 66px;
-    height: 56px;
+  .pet-svg {
+    width: 70px;
+    height: 62px;
   }
   .sidebar {
     position: fixed;

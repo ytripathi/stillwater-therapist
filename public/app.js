@@ -105,8 +105,65 @@ function formatFullDate(iso) {
   });
 }
 
+const THEME_ORDER = ['peach', 'sage', 'lavender', 'dark'];
+const THEME_NAMES = {
+  peach: 'Soft Peach',
+  sage: 'Warm Linen & Sage',
+  lavender: 'Soft Lavender',
+  dark: 'Quiet Dusk',
+};
+
+const COMPANION_ORDER = ['shih-tzu', 'persian-cat', 'tabby-cat'];
+const COMPANIONS = {
+  'shih-tzu': {
+    name: 'Mochi',
+    icon: '🐶',
+    svgId: 'svg-shih-tzu',
+    happyCaption: 'Mochi · wagging happily',
+    listeningCaption: 'Mochi · ears perked',
+    whispers: [
+      'Wags tail softly… I’m so glad you’re here right now.',
+      'Lean back a little—you don’t have to carry everything alone.',
+      'Gentle puppy nudge: drop your shoulders and let your jaw soften.',
+      'No need to be perfect today. Just being here is enough.',
+      'I’ll sit right by your feet while you breathe through this.',
+      'You don’t have to shrink yourself to be loved.',
+    ],
+  },
+  'persian-cat': {
+    name: 'Luna',
+    icon: '🐱',
+    svgId: 'svg-persian-cat',
+    happyCaption: 'Luna · purring softly',
+    listeningCaption: 'Luna · listening closely',
+    whispers: [
+      'Purrr… curl up and take your time. There’s no rush here.',
+      'Soft slow blink—you are safe in this quiet moment.',
+      'Unclench your hands for a second. Even one gentle breath counts.',
+      'You don’t have to earn your rest or explain your tiredness.',
+      'Let your shoulders melt away from your ears. I’ll keep watch.',
+      'Everything you’re feeling is allowed to take up space.',
+    ],
+  },
+  'tabby-cat': {
+    name: 'Milo',
+    icon: '🐾',
+    svgId: 'svg-tabby-cat',
+    happyCaption: 'Milo · purring softly',
+    listeningCaption: 'Milo · listening closely',
+    whispers: [
+      'Purrr… take your time. I’m right here with you.',
+      'Drop your shoulders a little. You don’t have to brace right now.',
+      'Slow blink—you’re safe in this space.',
+      'Rest your feet on the floor for a moment. I’m curled right here.',
+      'No rush at all. Even one quiet breath counts.',
+    ],
+  },
+};
+
 function applyTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+  const safe = THEME_ORDER.includes(theme) ? theme : 'peach';
+  document.documentElement.setAttribute('data-theme', safe);
 }
 
 function shortModelName(modelId) {
@@ -197,7 +254,10 @@ async function refreshStatus() {
     renderCrisisList($('crisis-modal-list'), state.crisisResources);
 
     if (state.unlocked) {
-      if (state.settings) applyTheme(state.settings.theme);
+      if (state.settings) {
+        applyTheme(state.settings.theme);
+        applyCompanion(state.settings.companion || 'shih-tzu');
+      }
       $('auth-view').classList.add('hidden');
       $('app-view').classList.remove('hidden');
       await loadWorkspaceData();
@@ -702,7 +762,7 @@ async function sendChatMessage(rawContent) {
             const msgList = $('message-list');
             const assistantRow = streamingBubble.parentElement;
             msgList.insertBefore(createCrisisCardNode(meta.crisisResources || []), assistantRow);
-            showMiloBubble('You’re not alone. Please reach out to someone who can be right there with you.', 9000);
+            showCompanionBubble('You’re not alone. Please reach out to someone who can be right there with you.', 9000);
             scrollToBottom();
           }
         },
@@ -750,74 +810,90 @@ async function sendChatMessage(rawContent) {
   }
 }
 
-const MILO_WHISPERS = [
-  'Purrr… take your time. I’m right here with you.',
-  'Drop your shoulders a little. You don’t have to brace right now.',
-  'Slow blink—you’re safe in this space.',
-  'Unclench your jaw for a second. I’ll keep watch.',
-  'No rush at all. Even one quiet breath counts.',
-  'You don’t have to earn your rest today.',
-  'Rest your feet on the floor for a moment. I’m curled right here.',
-];
+let activeCompanionId = 'shih-tzu';
+let companionWhisperIdx = 0;
+let companionHappyTimer = null;
+let companionBubbleTimer = null;
 
-let miloWhisperIdx = 0;
-let miloPurrTimer = null;
-let miloBubbleTimer = null;
+function getActiveCompanion() {
+  return COMPANIONS[activeCompanionId] || COMPANIONS['shih-tzu'];
+}
 
-function setMiloState(mode) {
+function applyCompanion(companionId) {
+  activeCompanionId = COMPANIONS[companionId] ? companionId : 'shih-tzu';
+  for (const id of COMPANION_ORDER) {
+    const svg = $(COMPANIONS[id].svgId);
+    if (svg) svg.classList.toggle('hidden', id !== activeCompanionId);
+  }
+  const pet = getActiveCompanion();
+  const wakeIcon = $('companion-wake-icon');
+  const wakeName = $('companion-wake-name');
+  if (wakeIcon) wakeIcon.textContent = pet.icon;
+  if (wakeName) wakeName.textContent = pet.name;
+  setCompanionState(state.isStreaming ? 'listening' : 'idle');
+  try {
+    localStorage.setItem('stillwater_companion', activeCompanionId);
+  } catch (_) {
+    // Ignore storage errors
+  }
+}
+
+function setCompanionState(mode) {
   const widget = $('companion-widget');
   if (!widget) return;
+  const pet = getActiveCompanion();
   widget.classList.remove('listening', 'purring');
   const caption = $('companion-caption');
   if (mode === 'listening') {
     widget.classList.add('listening');
-    if (caption) caption.textContent = 'Milo · listening closely';
+    if (caption) caption.textContent = pet.listeningCaption;
   } else if (mode === 'purring') {
     widget.classList.add('purring');
-    if (caption) caption.textContent = 'Milo · purring softly';
+    if (caption) caption.textContent = pet.happyCaption;
   } else {
-    if (caption) caption.textContent = 'Milo · tap to pet';
+    if (caption) caption.textContent = `${pet.name} · tap to pet`;
   }
 }
 
-function showMiloBubble(text, durationMs = 6500) {
+function showCompanionBubble(text, durationMs = 6500) {
   const bubble = $('companion-bubble');
   const speech = $('companion-speech');
   if (!bubble || !speech) return;
   speech.textContent = text;
   bubble.classList.remove('hidden');
-  clearTimeout(miloBubbleTimer);
-  miloBubbleTimer = setTimeout(() => {
+  clearTimeout(companionBubbleTimer);
+  companionBubbleTimer = setTimeout(() => {
     bubble.classList.add('hidden');
   }, durationMs);
 }
 
-function spawnMiloHearts() {
-  const container = $('milo-hearts');
+function spawnCompanionHearts() {
+  const container = $('pet-hearts');
   if (!container) return;
   const symbols = ['♡', '✦', '♡'];
   symbols.forEach((sym, i) => {
     const el = document.createElement('span');
-    el.className = `milo-heart milo-heart-${i}`;
+    el.className = `pet-heart pet-heart-${i}`;
     el.textContent = sym;
     container.appendChild(el);
     setTimeout(() => el.remove(), 1600);
   });
 }
 
-function petMilo() {
-  setMiloState('purring');
-  spawnMiloHearts();
-  const msg = MILO_WHISPERS[miloWhisperIdx % MILO_WHISPERS.length];
-  miloWhisperIdx += 1;
-  showMiloBubble(msg, 6500);
-  clearTimeout(miloPurrTimer);
-  miloPurrTimer = setTimeout(() => {
-    setMiloState(state.isStreaming ? 'listening' : 'idle');
+function petCompanion() {
+  const pet = getActiveCompanion();
+  setCompanionState('purring');
+  spawnCompanionHearts();
+  const msg = pet.whispers[companionWhisperIdx % pet.whispers.length];
+  companionWhisperIdx += 1;
+  showCompanionBubble(msg, 6500);
+  clearTimeout(companionHappyTimer);
+  companionHappyTimer = setTimeout(() => {
+    setCompanionState(state.isStreaming ? 'listening' : 'idle');
   }, 2400);
 }
 
-function setMiloTucked(tucked) {
+function setCompanionTucked(tucked) {
   const stage = $('companion-stage');
   const wake = $('btn-companion-wake');
   const bubble = $('companion-bubble');
@@ -826,20 +902,25 @@ function setMiloTucked(tucked) {
   wake.classList.toggle('hidden', !tucked);
   if (tucked && bubble) bubble.classList.add('hidden');
   try {
-    localStorage.setItem('stillwater_milo_tucked', tucked ? '1' : '0');
+    localStorage.setItem('stillwater_companion_tucked', tucked ? '1' : '0');
   } catch (_) {
     // Ignore storage errors
   }
 }
 
-function initMiloCompanion() {
+function initCompanion() {
   try {
-    const saved = localStorage.getItem('stillwater_milo_tucked');
-    if (saved === '1') {
-      setMiloTucked(true);
+    const savedPet = localStorage.getItem('stillwater_companion');
+    if (savedPet && COMPANIONS[savedPet]) {
+      applyCompanion(savedPet);
+    } else {
+      applyCompanion('shih-tzu');
+    }
+    if (localStorage.getItem('stillwater_companion_tucked') === '1') {
+      setCompanionTucked(true);
     }
   } catch (_) {
-    // Ignore
+    applyCompanion('shih-tzu');
   }
 }
 
@@ -847,7 +928,7 @@ function setStreamingState(active) {
   state.isStreaming = active;
   $('btn-send').disabled = active;
   $('btn-stop-stream').classList.toggle('hidden', !active);
-  setMiloState(active ? 'listening' : 'idle');
+  setCompanionState(active ? 'listening' : 'idle');
 }
 
 // =========================================================
@@ -1023,7 +1104,9 @@ function stopBreathing() {
 function populateSettingsModal() {
   if (!state.settings) return;
   $('setting-name').value = state.settings.preferredName || '';
-  $('setting-theme').value = state.settings.theme || 'light';
+  const currentTheme = THEME_ORDER.includes(state.settings.theme) ? state.settings.theme : 'peach';
+  $('setting-theme').value = currentTheme;
+  $('setting-companion').value = COMPANIONS[state.settings.companion] ? state.settings.companion : activeCompanionId;
   $('setting-autolock').value = String(state.settings.autoLockMinutes ?? 30);
 
   const modelSelect = $('setting-model');
@@ -1211,10 +1294,12 @@ function bindEvents() {
     $('sidebar').classList.toggle('open');
   });
 
-  // Theme quick toggle
+  // Theme quick cycle (Soft Peach -> Sage -> Lavender -> Quiet Dusk)
   $('btn-theme-toggle').addEventListener('click', async () => {
-    const nextTheme = state.settings?.theme === 'dark' ? 'light' : 'dark';
+    const cur = THEME_ORDER.includes(state.settings?.theme) ? state.settings.theme : 'peach';
+    const nextTheme = THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length];
     applyTheme(nextTheme);
+    showToast(`Theme: ${THEME_NAMES[nextTheme]}`);
     try {
       const res = await runVaultAction(() => backend.saveSettings({ theme: nextTheme }));
       state.settings = res.settings;
@@ -1320,12 +1405,24 @@ function bindEvents() {
   $('btn-open-about').addEventListener('click', () => openModal('modal-about'));
   $('btn-auth-about').addEventListener('click', () => openModal('modal-about'));
 
-  // Milo interactive companion events
-  $('btn-pet-milo').addEventListener('click', () => petMilo());
-  $('btn-companion-tuck').addEventListener('click', () => setMiloTucked(true));
+  // Interactive companion events (Mochi Shih Tzu / Luna Persian Cat / Milo Tabby)
+  $('btn-pet-companion').addEventListener('click', () => petCompanion());
+  $('btn-companion-switch').addEventListener('click', async () => {
+    const nextIdx = (COMPANION_ORDER.indexOf(activeCompanionId) + 1) % COMPANION_ORDER.length;
+    const nextId = COMPANION_ORDER[nextIdx];
+    applyCompanion(nextId);
+    petCompanion();
+    try {
+      const res = await runVaultAction(() => backend.saveSettings({ companion: nextId }));
+      state.settings = res.settings;
+    } catch (_) {
+      // Ignore
+    }
+  });
+  $('btn-companion-tuck').addEventListener('click', () => setCompanionTucked(true));
   $('btn-companion-wake').addEventListener('click', () => {
-    setMiloTucked(false);
-    petMilo();
+    setCompanionTucked(false);
+    petCompanion();
   });
   $('btn-companion-breathe').addEventListener('click', () => {
     $('companion-bubble').classList.add('hidden');
@@ -1423,11 +1520,13 @@ function bindEvents() {
           preferredName: $('setting-name').value.trim(),
           model: $('setting-model').value,
           theme: $('setting-theme').value,
+          companion: $('setting-companion').value,
           autoLockMinutes: Number($('setting-autolock').value),
         })
       );
       state.settings = res.settings;
       applyTheme(state.settings.theme);
+      applyCompanion(state.settings.companion);
       updateGreeting();
       if (state.mode === 'browser-webgpu' && prevModel !== state.settings.model) {
         state.ai.loaded = false;
@@ -1500,7 +1599,7 @@ function bindEvents() {
 // Initialize
 async function boot() {
   renderSomaticChipGroups();
-  initMiloCompanion();
+  initCompanion();
   bindEvents();
   await backend.detectMode();
   await refreshStatus();

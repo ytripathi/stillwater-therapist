@@ -13,9 +13,13 @@ const {
   zeroBuffer,
 } = require('./crypto');
 
+const ALLOWED_THEMES = new Set(['peach', 'sage', 'lavender', 'dark']);
+const ALLOWED_COMPANIONS = new Set(['shih-tzu', 'persian-cat', 'tabby-cat']);
+
 const DEFAULT_SETTINGS = {
   model: 'llama3.1:latest',
-  theme: 'light', // 'light' | 'dark'
+  theme: 'peach', // 'peach' | 'sage' | 'lavender' | 'dark'
+  companion: 'shih-tzu', // 'shih-tzu' | 'persian-cat' | 'tabby-cat'
   autoLockMinutes: 30, // 0 = never
   preferredName: '',
   autoRememberPrompt: true,
@@ -219,7 +223,9 @@ class EncryptedVault {
       return { ...DEFAULT_SETTINGS };
     }
     const raw = decryptPayload(this.dek, row.encrypted_data, 'stillwater:settings:1');
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    if (parsed.theme === 'light') parsed.theme = 'peach';
+    return { ...DEFAULT_SETTINGS, ...parsed };
   }
 
   saveSettings(partial) {
@@ -233,10 +239,12 @@ class EncryptedVault {
         // fallback to defaults
       }
     }
+    const normalizedTheme = partial.theme === 'light' ? 'peach' : partial.theme;
     const merged = {
       ...current,
       ...(typeof partial.model === 'string' && partial.model.trim() ? { model: partial.model.trim() } : {}),
-      ...(partial.theme === 'light' || partial.theme === 'dark' ? { theme: partial.theme } : {}),
+      ...(ALLOWED_THEMES.has(normalizedTheme) ? { theme: normalizedTheme } : {}),
+      ...(ALLOWED_COMPANIONS.has(partial.companion) ? { companion: partial.companion } : {}),
       ...(typeof partial.autoLockMinutes === 'number' && Number.isFinite(partial.autoLockMinutes) && partial.autoLockMinutes >= 0
         ? { autoLockMinutes: Math.min(240, Math.round(partial.autoLockMinutes)) }
         : {}),

@@ -8,9 +8,13 @@ const VERIFY_SENTINEL = 'STILLWATER_BROWSER_VAULT_V1';
 const DEK_AAD = 'stillwater:browser:dek:v1';
 const VERIFY_AAD = 'stillwater:browser:verify:v1';
 
+const ALLOWED_THEMES = new Set(['peach', 'sage', 'lavender', 'dark']);
+const ALLOWED_COMPANIONS = new Set(['shih-tzu', 'persian-cat', 'tabby-cat']);
+
 export const DEFAULT_BROWSER_SETTINGS = {
   model: 'Llama-3.2-3B-Instruct-q4f16_1-MLC',
-  theme: 'light',
+  theme: 'peach',
+  companion: 'shih-tzu',
   autoLockMinutes: 30,
   preferredName: '',
   autoRememberPrompt: true,
@@ -349,7 +353,9 @@ export class BrowserEncryptedVault {
     const row = await this._get('settings', 1);
     if (!row) return { ...DEFAULT_BROWSER_SETTINGS };
     const raw = await decryptText(this.dek, row.encryptedData, 'stillwater:settings:1');
-    return { ...DEFAULT_BROWSER_SETTINGS, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    if (parsed.theme === 'light') parsed.theme = 'peach';
+    return { ...DEFAULT_BROWSER_SETTINGS, ...parsed };
   }
 
   async saveSettings(partial = {}) {
@@ -367,10 +373,12 @@ export class BrowserEncryptedVault {
       }
     }
 
+    const normalizedTheme = partial.theme === 'light' ? 'peach' : partial.theme;
     const merged = {
       ...current,
       ...(typeof partial.model === 'string' && partial.model.trim() ? { model: partial.model.trim() } : {}),
-      ...(partial.theme === 'light' || partial.theme === 'dark' ? { theme: partial.theme } : {}),
+      ...(ALLOWED_THEMES.has(normalizedTheme) ? { theme: normalizedTheme } : {}),
+      ...(ALLOWED_COMPANIONS.has(partial.companion) ? { companion: partial.companion } : {}),
       ...(typeof partial.autoLockMinutes === 'number' && Number.isFinite(partial.autoLockMinutes) && partial.autoLockMinutes >= 0
         ? { autoLockMinutes: Math.min(240, Math.round(partial.autoLockMinutes)) }
         : {}),

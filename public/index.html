@@ -143,7 +143,7 @@
           <button id="btn-distill-memory" class="btn btn-soft btn-sm hidden" type="button" title="Ask on-device AI to gently distill 1–3 continuity notes from this session">
             Save to Memory
           </button>
-          <button id="btn-theme-toggle" class="icon-btn" type="button" title="Switch light / dark theme" aria-label="Switch theme">
+          <button id="btn-theme-toggle" class="icon-btn" type="button" title="Cycle color theme (Soft Peach / Sage / Lavender / Dark)" aria-label="Switch color theme">
             ◐
           </button>
         </div>
@@ -243,100 +243,235 @@
           Encrypted locally on this device with AES-256-GCM · On-device AI · AI companion, not a licensed clinician
         </div>
 
-        <!-- Interactive Comforting Companion: Milo the Calm Studio Cat -->
+        <!-- Interactive Comforting Companion (Mochi Shih Tzu / Luna Persian Cat / Milo Tabby) -->
         <div id="companion-widget" class="companion-widget" aria-live="polite">
-        <div id="companion-bubble" class="companion-bubble hidden" role="status">
-          <p id="companion-speech" class="companion-speech"></p>
-          <button id="btn-companion-breathe" class="companion-breathe-link" type="button">
-            Take a slow breath →
-          </button>
-        </div>
+          <div id="companion-bubble" class="companion-bubble hidden" role="status">
+            <p id="companion-speech" class="companion-speech"></p>
+            <button id="btn-companion-breathe" class="companion-breathe-link" type="button">
+              Take a slow breath →
+            </button>
+          </div>
 
-        <div id="companion-stage" class="companion-stage">
-          <button id="btn-companion-tuck" class="companion-tuck-btn" type="button" title="Tuck Milo away" aria-label="Minimize companion">
-            –
-          </button>
-          <button id="btn-pet-milo" class="milo-button" type="button" title="Pet Milo for a quiet moment of comfort" aria-label="Pet Milo, your calming studio cat">
-            <div class="milo-hearts" id="milo-hearts" aria-hidden="true"></div>
-            <svg class="milo-svg" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <!-- Soft sage linen cushion -->
-              <ellipse cx="60" cy="88" rx="46" ry="11" class="milo-cushion"/>
-              <ellipse cx="60" cy="86" rx="38" ry="7.5" class="milo-cushion-top"/>
+          <div id="companion-stage" class="companion-stage">
+            <div class="companion-mini-controls">
+              <button id="btn-companion-switch" class="companion-ctrl-btn" type="button" title="Switch companion (Shih Tzu / Persian Cat / Tabby Cat)" aria-label="Switch companion animal">
+                ⇄
+              </button>
+              <button id="btn-companion-tuck" class="companion-ctrl-btn" type="button" title="Tuck companion away" aria-label="Minimize companion">
+                –
+              </button>
+            </div>
 
-              <!-- Gently swaying tail -->
-              <path class="milo-tail" d="M88 78 C104 76, 111 63, 104 54 C100 49, 93 52, 95 57 C97 62, 93 69, 85 71" stroke-width="7.5" stroke-linecap="round"/>
+            <button id="btn-pet-companion" class="pet-button" type="button" title="Tap to pet for a quiet moment of comfort" aria-label="Pet your calming companion">
+              <div class="pet-hearts" id="pet-hearts" aria-hidden="true"></div>
 
-              <!-- Breathing body & head group -->
-              <g class="milo-body-group">
-                <!-- Curled warm body -->
-                <ellipse cx="59" cy="69" rx="32" ry="21" class="milo-fur"/>
-                <!-- Cream tummy patch -->
-                <ellipse cx="55" cy="74" rx="18" ry="12" class="milo-cream"/>
-                <!-- Subtle warm tabby back stripes -->
-                <path d="M68 53 C72 56, 74 60, 72 64" class="milo-stripe" stroke-width="2.6" stroke-linecap="round"/>
-                <path d="M76 57 C80 60, 81 64, 79 68" class="milo-stripe" stroke-width="2.4" stroke-linecap="round"/>
+              <!-- 1. MOCHI — CUTE ANIME SHIH TZU DOG -->
+              <svg id="svg-shih-tzu" class="pet-svg" viewBox="0 0 124 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Cozy peach/accent cushion -->
+                <ellipse cx="62" cy="94" rx="46" ry="11" class="pet-cushion"/>
+                <ellipse cx="62" cy="92" rx="38" ry="7.5" class="pet-cushion-top"/>
 
-                <!-- Sage comfort collar -->
-                <path d="M36 62 Q54 71 72 62" class="milo-collar" stroke-width="4.2" stroke-linecap="round"/>
-                <circle cx="54" cy="67" r="2.6" class="milo-bell"/>
+                <!-- Fluffy curled Shih Tzu tail -->
+                <path class="pet-tail shih-tail" d="M88 79 C104 75, 111 61, 102 52 C96 46, 88 53, 93 60 C96 64, 92 70, 85 73" stroke-width="10" stroke-linecap="round"/>
 
-                <!-- Little tucked paws -->
-                <ellipse cx="45" cy="83" rx="8.5" ry="5" class="milo-cream"/>
-                <ellipse cx="64" cy="83" rx="8.5" ry="5" class="milo-cream"/>
+                <g class="pet-body-group">
+                  <!-- Fluffy cream puppy body -->
+                  <ellipse cx="62" cy="75" rx="30" ry="19" class="shih-cream"/>
+                  <ellipse cx="74" cy="72" rx="15" ry="11" class="shih-honey"/>
+                  <!-- Little fluffy front paws -->
+                  <ellipse cx="48" cy="88" rx="9" ry="5.5" class="shih-white"/>
+                  <ellipse cx="72" cy="88" rx="9" ry="5.5" class="shih-white"/>
+                  <!-- Soft ribbon collar -->
+                  <path d="M40 66 Q60 75 80 66" class="pet-collar" stroke-width="4.4" stroke-linecap="round"/>
+                  <circle cx="60" cy="71.5" r="3" class="pet-charm"/>
 
-                <!-- Head & ears group -->
-                <g class="milo-head-group">
-                  <!-- Left ear -->
-                  <path class="milo-ear milo-ear-left" d="M34 40 L29 19 L47 29 Z"/>
-                  <path class="milo-ear-inner" d="M35 37 L32.5 24 L43.5 30.5 Z"/>
-                  <!-- Right ear -->
-                  <path class="milo-ear milo-ear-right" d="M74 40 L79 19 L61 29 Z"/>
-                  <path class="milo-ear-inner" d="M73 37 L75.5 24 L64.5 30.5 Z"/>
+                  <g class="pet-head-group">
+                    <!-- Floppy fluffy Shih Tzu ears (caramel honey with cream tips) -->
+                    <g class="pet-ear-left">
+                      <path d="M36 37 C23 41, 18 59, 25 70 C30 77, 40 73, 41 61 Z" class="shih-honey"/>
+                      <path d="M25 57 C23 64, 26 70, 32 71 C36 71, 39 65, 38 58 Z" class="shih-cream"/>
+                    </g>
+                    <g class="pet-ear-right">
+                      <path d="M84 37 C97 41, 102 59, 95 70 C90 77, 80 73, 79 61 Z" class="shih-honey"/>
+                      <path d="M95 57 C97 64, 94 70, 88 71 C84 71, 81 65, 82 58 Z" class="shih-cream"/>
+                    </g>
 
-                  <!-- Round gentle head -->
-                  <ellipse cx="54" cy="44" rx="24" ry="20" class="milo-fur"/>
-                  <!-- Forehead tabby marks -->
-                  <path d="M54 25 L54 31" class="milo-stripe" stroke-width="2.2" stroke-linecap="round"/>
-                  <path d="M48 26.5 L49.5 31.5" class="milo-stripe" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M60 26.5 L58.5 31.5" class="milo-stripe" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Fluffy scalloped Shih Tzu head -->
+                    <circle cx="43" cy="52" r="14" class="shih-white"/>
+                    <circle cx="77" cy="52" r="14" class="shih-white"/>
+                    <ellipse cx="60" cy="48" rx="25" ry="21" class="shih-white"/>
+                    <!-- Sweet honey eye-patches (classic Shih Tzu markings) -->
+                    <ellipse cx="46" cy="44" rx="10.5" ry="11" class="shih-honey-soft"/>
+                    <ellipse cx="74" cy="44" rx="10.5" ry="11" class="shih-honey-soft"/>
+                    <!-- Fluffy chin ruff -->
+                    <ellipse cx="60" cy="60" rx="16" ry="9" class="shih-white"/>
 
-                  <!-- Soft rosy cheeks -->
-                  <ellipse cx="38" cy="49" rx="4.2" ry="2.5" class="milo-cheek"/>
-                  <ellipse cx="70" cy="49" rx="4.2" ry="2.5" class="milo-cheek"/>
+                    <!-- Iconic Shih Tzu topknot hair puff + cute peach bow! -->
+                    <ellipse cx="60" cy="24" rx="10" ry="7.5" class="shih-cream"/>
+                    <ellipse cx="53" cy="28" rx="5.5" ry="3.8" class="pet-bow"/>
+                    <ellipse cx="67" cy="28" rx="5.5" ry="3.8" class="pet-bow"/>
+                    <circle cx="60" cy="28" r="3" class="pet-bow-center"/>
 
-                  <!-- Open / gently blinking eyes -->
-                  <g class="milo-eyes-open">
-                    <circle cx="44" cy="43" r="3.1" class="milo-eye"/>
-                    <circle cx="45" cy="41.9" r="1" fill="#FCFBF8"/>
-                    <circle cx="64" cy="43" r="3.1" class="milo-eye"/>
-                    <circle cx="65" cy="41.9" r="1" fill="#FCFBF8"/>
+                    <!-- Rosy anime blush -->
+                    <ellipse cx="40" cy="54" rx="5" ry="2.8" class="pet-cheek"/>
+                    <ellipse cx="80" cy="54" rx="5" ry="2.8" class="pet-cheek"/>
+
+                    <!-- Big glossy anime eyes (open / gentle slow blink) -->
+                    <g class="pet-eyes-open">
+                      <ellipse cx="48" cy="47" rx="5" ry="5.6" class="pet-eye-dark"/>
+                      <ellipse cx="48" cy="49.2" rx="3.4" ry="2.4" class="shih-iris"/>
+                      <circle cx="46.2" cy="44.8" r="1.9" fill="#FFFFFF"/>
+                      <circle cx="49.8" cy="49.5" r="0.9" fill="#FFFFFF"/>
+
+                      <ellipse cx="72" cy="47" rx="5" ry="5.6" class="pet-eye-dark"/>
+                      <ellipse cx="72" cy="49.2" rx="3.4" ry="2.4" class="shih-iris"/>
+                      <circle cx="70.2" cy="44.8" r="1.9" fill="#FFFFFF"/>
+                      <circle cx="73.8" cy="49.5" r="0.9" fill="#FFFFFF"/>
+                    </g>
+
+                    <!-- Happy petted anime crescent eyes + adorable puppy tongue -->
+                    <g class="pet-eyes-happy">
+                      <path d="M43 48 Q48 42.5 53 48" class="pet-eye-arc" stroke-width="2.5" stroke-linecap="round"/>
+                      <path d="M67 48 Q72 42.5 77 48" class="pet-eye-arc" stroke-width="2.5" stroke-linecap="round"/>
+                      <path d="M57 57.5 Q60 63.5 63 57.5 Z" class="pet-tongue"/>
+                    </g>
+
+                    <!-- Button nose & sweet smile -->
+                    <ellipse cx="60" cy="52.5" rx="3.4" ry="2.4" class="shih-nose"/>
+                    <circle cx="59" cy="51.8" r="0.8" fill="#FFFFFF" opacity="0.7"/>
+                    <path d="M60 55 Q57.2 58.2 54.4 56.8 M60 55 Q62.8 58.2 65.6 56.8" class="pet-mouth" stroke-width="1.7" stroke-linecap="round"/>
                   </g>
-
-                  <!-- Happy purring crescent eyes (shown when petted!) -->
-                  <g class="milo-eyes-happy">
-                    <path d="M39.5 44 Q44 39.5 48.5 44" class="milo-eye-arc" stroke-width="2.3" stroke-linecap="round"/>
-                    <path d="M59.5 44 Q64 39.5 68.5 44" class="milo-eye-arc" stroke-width="2.3" stroke-linecap="round"/>
-                  </g>
-
-                  <!-- Tiny nose & calm smile -->
-                  <polygon points="54,48.8 51.6,46.4 56.4,46.4" class="milo-nose"/>
-                  <path d="M54 49 Q51.5 52 48.8 50.8 M54 49 Q56.5 52 59.2 50.8" class="milo-mouth" stroke-width="1.6" stroke-linecap="round"/>
-
-                  <!-- Whiskers -->
-                  <path d="M34 46 L23 44.5 M34 49.5 L24 51" class="milo-whisker" stroke-width="1.2" stroke-linecap="round"/>
-                  <path d="M74 46 L85 44.5 M74 49.5 L84 51" class="milo-whisker" stroke-width="1.2" stroke-linecap="round"/>
                 </g>
-              </g>
-            </svg>
-            <span id="companion-caption" class="companion-caption">Milo · tap to pet</span>
+              </svg>
+
+              <!-- 2. LUNA — FLUFFY ANIME PERSIAN CAT -->
+              <svg id="svg-persian-cat" class="pet-svg hidden" viewBox="0 0 124 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Soft cushion -->
+                <ellipse cx="62" cy="94" rx="46" ry="11" class="pet-cushion"/>
+                <ellipse cx="62" cy="92" rx="38" ry="7.5" class="pet-cushion-top"/>
+
+                <!-- Ultra-fluffy Persian plume tail -->
+                <path class="pet-tail persian-tail" d="M88 80 C108 77, 114 60, 105 49 C99 42, 89 48, 92 57 C95 64, 91 71, 84 74" stroke-width="12" stroke-linecap="round"/>
+
+                <g class="pet-body-group">
+                  <!-- Cloud-fluffy Persian body -->
+                  <ellipse cx="62" cy="75" rx="32" ry="20" class="persian-fur"/>
+                  <!-- Lush scalloped chest ruff -->
+                  <circle cx="50" cy="71" r="10" class="persian-cloud"/>
+                  <circle cx="62" cy="73" r="11" class="persian-cloud"/>
+                  <circle cx="74" cy="71" r="10" class="persian-cloud"/>
+                  <!-- Dainty tucked paws -->
+                  <ellipse cx="49" cy="88" rx="8.5" ry="5" class="persian-cloud"/>
+                  <ellipse cx="73" cy="88" rx="8.5" ry="5" class="persian-cloud"/>
+
+                  <!-- Ribbon bow collar -->
+                  <path d="M40 65 Q61 73 82 65" class="pet-collar" stroke-width="3.8" stroke-linecap="round"/>
+                  <ellipse cx="56" cy="70.5" rx="4.5" ry="3" class="pet-bow"/>
+                  <ellipse cx="66" cy="70.5" rx="4.5" ry="3" class="pet-bow"/>
+                  <circle cx="61" cy="70.5" r="2.4" class="pet-charm"/>
+
+                  <g class="pet-head-group">
+                    <!-- Small plush rounded Persian ears -->
+                    <path class="pet-ear-left persian-fur" d="M36 41 C31 27, 36 21, 49 30 Z"/>
+                    <path class="persian-ear-inner" d="M37 38 C34.5 29, 38 25.5, 45.5 31.5 Z"/>
+                    <path class="pet-ear-right persian-fur" d="M86 41 C91 27, 86 21, 73 30 Z"/>
+                    <path class="persian-ear-inner" d="M85 38 C87.5 29, 84 25.5, 76.5 31.5 Z"/>
+
+                    <!-- Round cloud-like Persian cheeks & head -->
+                    <circle cx="40" cy="52" r="14" class="persian-fur"/>
+                    <circle cx="82" cy="52" r="14" class="persian-fur"/>
+                    <ellipse cx="61" cy="46" rx="26" ry="21" class="persian-fur"/>
+                    <!-- Cute little forehead hair tuft -->
+                    <path d="M57 26 Q61 20 65 26 Q61 24 57 26 Z" class="persian-cloud"/>
+
+                    <!-- Rosy anime blush -->
+                    <ellipse cx="40" cy="54" rx="5.2" ry="2.8" class="pet-cheek"/>
+                    <ellipse cx="82" cy="54" rx="5.2" ry="2.8" class="pet-cheek"/>
+
+                    <!-- Big dreamy anime cat eyes with twin starlight catchlights -->
+                    <g class="pet-eyes-open">
+                      <ellipse cx="48.5" cy="47" rx="5.6" ry="6.2" class="pet-eye-dark"/>
+                      <ellipse cx="48.5" cy="49" rx="4.1" ry="3.2" class="persian-iris"/>
+                      <circle cx="46.4" cy="44.5" r="2.1" fill="#FFFFFF"/>
+                      <circle cx="50.5" cy="50" r="1" fill="#FFFFFF"/>
+                      <path d="M43 43.5 Q48.5 40 54 43.5" class="pet-lash" stroke-width="1.6" stroke-linecap="round"/>
+
+                      <ellipse cx="73.5" cy="47" rx="5.6" ry="6.2" class="pet-eye-dark"/>
+                      <ellipse cx="73.5" cy="49" rx="4.1" ry="3.2" class="persian-iris"/>
+                      <circle cx="71.4" cy="44.5" r="2.1" fill="#FFFFFF"/>
+                      <circle cx="75.5" cy="50" r="1" fill="#FFFFFF"/>
+                      <path d="M68 43.5 Q73.5 40 79 43.5" class="pet-lash" stroke-width="1.6" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Happy purring crescent eyes -->
+                    <g class="pet-eyes-happy">
+                      <path d="M43 48.5 Q48.5 42.5 54 48.5" class="pet-eye-arc" stroke-width="2.5" stroke-linecap="round"/>
+                      <path d="M68 48.5 Q73.5 42.5 79 48.5" class="pet-eye-arc" stroke-width="2.5" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Tiny sweet pink nose & ω anime kitty mouth -->
+                    <polygon points="61,53.4 58.6,51 63.4,51" class="persian-nose"/>
+                    <path d="M61 53.5 Q58.5 56.6 55.6 55.2 M61 53.5 Q63.5 56.6 66.4 55.2" class="pet-mouth" stroke-width="1.6" stroke-linecap="round"/>
+
+                    <!-- Delicate whiskers -->
+                    <path d="M35 51 L23 49.5 M35 54.5 L24 56" class="pet-whisker" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M87 51 L99 49.5 M87 54.5 L98 56" class="pet-whisker" stroke-width="1.2" stroke-linecap="round"/>
+                  </g>
+                </g>
+              </svg>
+
+              <!-- 3. MILO — COZY TABBY CAT -->
+              <svg id="svg-tabby-cat" class="pet-svg hidden" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <ellipse cx="60" cy="88" rx="46" ry="11" class="pet-cushion"/>
+                <ellipse cx="60" cy="86" rx="38" ry="7.5" class="pet-cushion-top"/>
+                <path class="pet-tail milo-tail" d="M88 78 C104 76, 111 63, 104 54 C100 49, 93 52, 95 57 C97 62, 93 69, 85 71" stroke-width="7.5" stroke-linecap="round"/>
+                <g class="pet-body-group">
+                  <ellipse cx="59" cy="69" rx="32" ry="21" class="milo-fur"/>
+                  <ellipse cx="55" cy="74" rx="18" ry="12" class="milo-cream"/>
+                  <path d="M68 53 C72 56, 74 60, 72 64" class="milo-stripe" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M76 57 C80 60, 81 64, 79 68" class="milo-stripe" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M36 62 Q54 71 72 62" class="pet-collar" stroke-width="4.2" stroke-linecap="round"/>
+                  <circle cx="54" cy="67" r="2.6" class="pet-charm"/>
+                  <ellipse cx="45" cy="83" rx="8.5" ry="5" class="milo-cream"/>
+                  <ellipse cx="64" cy="83" rx="8.5" ry="5" class="milo-cream"/>
+                  <g class="pet-head-group">
+                    <path class="milo-ear pet-ear-left" d="M34 40 L29 19 L47 29 Z"/>
+                    <path class="milo-ear-inner" d="M35 37 L32.5 24 L43.5 30.5 Z"/>
+                    <path class="milo-ear pet-ear-right" d="M74 40 L79 19 L61 29 Z"/>
+                    <path class="milo-ear-inner" d="M73 37 L75.5 24 L64.5 30.5 Z"/>
+                    <ellipse cx="54" cy="44" rx="24" ry="20" class="milo-fur"/>
+                    <path d="M54 25 L54 31" class="milo-stripe" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M48 26.5 L49.5 31.5" class="milo-stripe" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M60 26.5 L58.5 31.5" class="milo-stripe" stroke-width="2" stroke-linecap="round"/>
+                    <ellipse cx="38" cy="49" rx="4.2" ry="2.5" class="pet-cheek"/>
+                    <ellipse cx="70" cy="49" rx="4.2" ry="2.5" class="pet-cheek"/>
+                    <g class="pet-eyes-open">
+                      <circle cx="44" cy="43" r="3.4" class="pet-eye-dark"/>
+                      <circle cx="45" cy="41.8" r="1.1" fill="#FCFBF8"/>
+                      <circle cx="64" cy="43" r="3.4" class="pet-eye-dark"/>
+                      <circle cx="65" cy="41.8" r="1.1" fill="#FCFBF8"/>
+                    </g>
+                    <g class="pet-eyes-happy">
+                      <path d="M39.5 44 Q44 39.5 48.5 44" class="pet-eye-arc" stroke-width="2.3" stroke-linecap="round"/>
+                      <path d="M59.5 44 Q64 39.5 68.5 44" class="pet-eye-arc" stroke-width="2.3" stroke-linecap="round"/>
+                    </g>
+                    <polygon points="54,48.8 51.6,46.4 56.4,46.4" class="milo-nose"/>
+                    <path d="M54 49 Q51.5 52 48.8 50.8 M54 49 Q56.5 52 59.2 50.8" class="pet-mouth" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M34 46 L23 44.5 M34 49.5 L24 51" class="pet-whisker" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M74 46 L85 44.5 M74 49.5 L84 51" class="pet-whisker" stroke-width="1.2" stroke-linecap="round"/>
+                  </g>
+                </g>
+              </svg>
+
+              <span id="companion-caption" class="companion-caption">Mochi · tap to pet</span>
+            </button>
+          </div>
+
+          <!-- Tucked minimized pill -->
+          <button id="btn-companion-wake" class="companion-wake-pill hidden" type="button" title="Bring companion back">
+            <span id="companion-wake-icon" aria-hidden="true">🐾</span> <span id="companion-wake-name">Mochi</span>
           </button>
         </div>
-
-        <!-- Tucked minimized pill -->
-        <button id="btn-companion-wake" class="companion-wake-pill hidden" type="button" title="Bring Milo back">
-          <span aria-hidden="true">🐾</span> Milo
-        </button>
-      </div>
       </footer>
     </section>
   </div>
@@ -509,21 +644,31 @@
           </div>
           <div class="field-row">
             <div class="field field-grow">
-              <label for="setting-theme">Appearance</label>
+              <label for="setting-theme">Color theme</label>
               <select id="setting-theme">
-                <option value="light">Warm Linen (Light)</option>
+                <option value="peach">Soft Peach (Default)</option>
+                <option value="sage">Warm Linen &amp; Sage</option>
+                <option value="lavender">Soft Lavender Mist</option>
                 <option value="dark">Quiet Dusk (Dark)</option>
               </select>
             </div>
             <div class="field field-grow">
-              <label for="setting-autolock">Auto-lock vault after inactivity</label>
-              <select id="setting-autolock">
-                <option value="15">15 minutes</option>
-                <option value="30">30 minutes</option>
-                <option value="60">60 minutes</option>
-                <option value="0">Manual lock only</option>
+              <label for="setting-companion">Comforting companion</label>
+              <select id="setting-companion">
+                <option value="shih-tzu">Mochi — Cute Shih Tzu Dog</option>
+                <option value="persian-cat">Luna — Anime Persian Cat</option>
+                <option value="tabby-cat">Milo — Cozy Tabby Cat</option>
               </select>
             </div>
+          </div>
+          <div class="field">
+            <label for="setting-autolock">Auto-lock vault after inactivity</label>
+            <select id="setting-autolock">
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="60">60 minutes</option>
+              <option value="0">Manual lock only</option>
+            </select>
           </div>
           <button class="btn btn-primary btn-sm" type="submit">Save Preferences</button>
         </form>
@@ -633,12 +778,12 @@
               <p>Open the Grounding Sanctuary anytime for an animated breathing pacer (Physiological Sigh, Box Breathing, 4-7-8), a 5-4-3-2-1 sensory reset, or gentle somatic release exercises.</p>
             </div>
             <div class="about-feature">
-              <div class="about-feature-title">🐾 Milo, Your Quiet Companion</div>
-              <p>Tap or pet Milo in the corner whenever you want a soft, grounding reminder—or click <strong>–</strong> to tuck Milo away if you prefer a minimal screen.</p>
+              <div class="about-feature-title">🐾 Mochi, Luna &amp; Milo — Comforting Pets</div>
+              <p>Tap to pet your cozy Shih Tzu (Mochi), anime Persian cat (Luna), or tabby cat (Milo) for gentle grounding reminders—or switch pets anytime with <strong>⇄</strong> or inside Privacy &amp; Settings.</p>
             </div>
             <div class="about-feature">
-              <div class="about-feature-title">◐ Warm Linen &amp; Quiet Dusk</div>
-              <p>Switch between soothing daytime paper tones and deep evening dusk mode anytime from the top-right corner.</p>
+              <div class="about-feature-title">◐ Soft Peach, Sage, Lavender &amp; Dusk</div>
+              <p>Personalize your space with soothing Soft Peach (default), Warm Sage, Soft Lavender, or Quiet Dusk dark mode from the top-right corner or Settings.</p>
             </div>
           </div>
         </section>

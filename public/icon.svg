@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <circle cx="32" cy="32" r="28" stroke="#5E7A6B" stroke-width="1.5" stroke-opacity="0.28"/>
-  <circle cx="32" cy="32" r="20" stroke="#5E7A6B" stroke-width="1.6" stroke-opacity="0.5"/>
-  <circle cx="32" cy="32" r="11" fill="#5E7A6B" fill-opacity="0.14" stroke="#5E7A6B" stroke-width="1.8"/>
-  <circle cx="32" cy="32" r="3.5" fill="#5E7A6B"/>
+  <circle cx="32" cy="32" r="28" stroke="#D68267" stroke-width="1.5" stroke-opacity="0.3"/>
+  <circle cx="32" cy="32" r="20" stroke="#D68267" stroke-width="1.6" stroke-opacity="0.52"/>
+  <circle cx="32" cy="32" r="11" fill="#D68267" fill-opacity="0.16" stroke="#D68267" stroke-width="1.8"/>
+  <circle cx="32" cy="32" r="3.5" fill="#D68267"/>
 </svg>
