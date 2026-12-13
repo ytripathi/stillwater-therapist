@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stillwater — Private Local Therapist</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================
+       LOCK / FIRST-TIME SETUP SANCTUARY VIEW
+       ========================================================= -->
+  <main id="auth-view" class="auth-view">
+    <div class="auth-card">
+      <div class="auth-emblem" aria-hidden="true">
+        <div class="emblem-ring emblem-ring-outer"></div>
+        <div class="emblem-ring emblem-ring-inner"></div>
+        <div class="emblem-core"></div>
+      </div>
+
+      <h1 class="auth-title">Stillwater</h1>
+      <p id="auth-subtitle" class="auth-subtitle">A quiet, private space held entirely on your device.</p>
+
+      <!-- First-Time Vault Creation -->
+      <form id="setup-form" class="auth-form hidden" autocomplete="off">
+        <div class="field">
+          <label for="setup-name">What would you like to be called? <span class="muted">(optional)</span></label>
+          <input id="setup-name" type="text" maxlength="60" placeholder="Your first name or nickname" />
+        </div>
+        <div class="field">
+          <label for="setup-passphrase">Create your private passphrase</label>
+          <input id="setup-passphrase" type="password" minlength="8" required placeholder="At least 8 characters" />
+        </div>
+        <div class="field">
+          <label for="setup-passphrase-confirm">Confirm passphrase</label>
+          <input id="setup-passphrase-confirm" type="password" minlength="8" required placeholder="Re-enter your passphrase" />
+        </div>
+        <p class="auth-hint">
+          Your passphrase encrypts all conversations, somatic logs, and memory notes locally with AES-256-GCM. Because nothing is ever sent to any cloud, there is no external password reset—keep your passphrase somewhere safe.
+        </p>
+        <p id="setup-error" class="form-error hidden" role="alert"></p>
+        <button id="setup-submit" type="submit" class="btn btn-primary btn-full">Create Private Sanctuary</button>
+      </form>
+
+      <!-- Returning Unlock -->
+      <form id="unlock-form" class="auth-form hidden" autocomplete="off">
+        <div class="field">
+          <label for="unlock-passphrase">Enter your passphrase</label>
+          <input id="unlock-passphrase" type="password" required placeholder="Private vault passphrase" />
+        </div>
+        <p id="unlock-error" class="form-error hidden" role="alert"></p>
+        <button id="unlock-submit" type="submit" class="btn btn-primary btn-full">Unlock Sanctuary</button>
+      </form>
+
+      <div class="auth-privacy-pills">
+        <span class="pill">AES-256-GCM Local Vault</span>
+        <span id="auth-ai-pill" class="pill">Checking On-Device AI…</span>
+        <span class="pill">Zero Third-Party Sharing</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       MAIN SANCTUARY APPLICATION VIEW
+       ========================================================= -->
+  <div id="app-view" class="app-shell hidden">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Conversations and Sanctuary Tools">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <img src="./icon.svg" alt="" class="brand-icon" />
+          <div>
+            <div class="brand-name">Stillwater</div>
+            <div id="ai-status-line" class="status-line">
+              <span id="ai-dot" class="status-dot"></span>
+              <span id="ai-status-text">On-Device AI</span>
+            </div>
+          </div>
+        </div>
+        <button id="btn-new-session" class="btn btn-primary btn-full btn-new-chat" type="button">
+          + New Conversation
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">Conversations</div>
+      <nav id="session-list" class="session-list" aria-label="Past conversations"></nav>
+
+      <div class="sidebar-tools">
+        <button id="btn-open-memory" class="tool-btn" type="button">
+          <span class="tool-icon" aria-hidden="true">◇</span>
+          <span>Continuity Memory</span>
+          <span id="memory-count-badge" class="tool-badge">0</span>
+        </button>
+        <button id="btn-open-somatic" class="tool-btn" type="button">
+          <span class="tool-icon" aria-hidden="true">◎</span>
+          <span>Body &amp; Somatic Log</span>
+        </button>
+        <button id="btn-open-grounding" class="tool-btn" type="button">
+          <span class="tool-icon" aria-hidden="true">〰</span>
+          <span>Grounding &amp; Breath</span>
+        </button>
+        <button id="btn-open-settings" class="tool-btn" type="button">
+          <span class="tool-icon" aria-hidden="true">⚙</span>
+          <span>Privacy &amp; Settings</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btn-lock-vault" class="btn btn-ghost btn-sm" type="button" title="Immediately lock vault and wipe key from memory">
+          Lock Vault
+        </button>
+        <button id="btn-open-crisis" class="link-btn link-crisis" type="button">
+          Need immediate support?
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Canvas -->
+    <section class="main-pane">
+      <header class="chat-header">
+        <div class="chat-header-left">
+          <button id="btn-toggle-sidebar" class="icon-btn mobile-only" type="button" aria-label="Toggle sidebar">☰</button>
+          <div class="session-title-wrap">
+            <h2 id="active-session-title" class="session-title">New Conversation</h2>
+            <span id="active-session-meta" class="session-meta">Encrypted locally · 100% private</span>
+          </div>
+        </div>
+        <div class="chat-header-actions">
+          <button id="btn-distill-memory" class="btn btn-soft btn-sm hidden" type="button" title="Ask on-device AI to gently distill 1–3 continuity notes from this session">
+            Save to Memory
+          </button>
+          <button id="btn-theme-toggle" class="icon-btn" type="button" title="Switch light / dark theme" aria-label="Switch theme">
+            ◐
+          </button>
+        </div>
+      </header>
+
+      <!-- Local Ollama Offline Banner (Local Mode only) -->
+      <div id="ollama-offline-banner" class="notice-banner hidden" role="status">
+        <div>
+          <strong>Local Ollama isn’t running right now.</strong>
+          <span>Your vault is unlocked and readable, and to chat privately offline, start Ollama on your Mac (<code>ollama serve</code> or open the Ollama app).</span>
+        </div>
+        <button id="btn-recheck-ai" class="btn btn-soft btn-sm" type="button">Recheck</button>
+      </div>
+
+      <!-- In-Browser WebGPU AI Setup / Progress Banner (Public Static Web Mode) -->
+      <div id="webgpu-banner" class="notice-banner webgpu-banner hidden" role="status">
+        <div class="webgpu-banner-main">
+          <div class="webgpu-banner-top">
+            <strong id="webgpu-banner-title">On-Device Browser AI (WebGPU)</strong>
+            <button id="btn-load-webgpu" class="btn btn-primary btn-sm" type="button">Load Private AI</button>
+          </div>
+          <p id="webgpu-banner-desc" class="webgpu-banner-desc">
+            Downloads once into your browser cache (~1.8 GB) so every conversation runs privately on your device—zero messages ever touch a server.
+          </p>
+          <div id="webgpu-progress-wrap" class="progress-wrap hidden">
+            <div class="progress-track">
+              <div id="webgpu-progress-fill" class="progress-fill"></div>
+            </div>
+            <div id="webgpu-progress-text" class="progress-text">Initializing…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages Viewport -->
+      <div id="chat-scroll" class="chat-scroll">
+        <!-- Welcome Empty State -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-emblem" aria-hidden="true">
+            <img src="./icon.svg" alt="" />
+          </div>
+          <h3 id="empty-greeting" class="empty-heading">Take a breath. You’re safe here.</h3>
+          <p class="empty-copy">
+            There’s no rush, and you don’t need to organize your thoughts before speaking. Share whatever feels heavy, tangled, or quietly exhausting today.
+          </p>
+
+          <div class="empty-somatic-box">
+            <div class="empty-section-title">How is your body arriving right now? <span class="muted">(optional)</span></div>
+            <div id="empty-somatic-chips" class="chip-group"></div>
+          </div>
+
+          <div class="starter-prompts">
+            <button class="starter-card" type="button" data-prompt="I’m feeling overwhelmed today and I’m not even sure where to start.">
+              “I’m feeling overwhelmed today and I’m not even sure where to start.”
+            </button>
+            <button class="starter-card" type="button" data-prompt="I caught myself shrinking my needs again just to keep the peace with someone.">
+              “I caught myself shrinking my needs again just to keep the peace.”
+            </button>
+            <button class="starter-card" type="button" data-prompt="My body feels tight and exhausted, even though I haven’t done anything extreme.">
+              “My body feels tight and exhausted today.”
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Message Thread -->
+        <div id="message-list" class="message-list hidden"></div>
+      </div>
+
+      <!-- Composer Dock -->
+      <footer class="composer-dock">
+        <!-- Expandable Somatic Tag Tray -->
+        <div id="composer-somatic-tray" class="somatic-tray hidden">
+          <div class="somatic-tray-header">
+            <span>Attach what your body is noticing right now</span>
+            <button id="btn-clear-somatic" class="link-btn" type="button">Clear</button>
+          </div>
+          <div id="composer-somatic-chips" class="chip-group"></div>
+        </div>
+
+        <!-- Selected Somatic Pills Preview -->
+        <div id="selected-somatic-bar" class="selected-somatic-bar hidden"></div>
+
+        <form id="chat-form" class="composer-form">
+          <button id="btn-toggle-somatic" class="composer-somatic-btn" type="button" title="Note physical / nervous-system cues">
+            ◎ Body cues
+          </button>
+          <textarea
+            id="chat-input"
+            class="composer-input"
+            rows="1"
+            placeholder="Speak freely… (Enter to send, Shift+Enter for a new line)"
+            aria-label="Write your message"
+          ></textarea>
+          <button id="btn-stop-stream" class="btn btn-soft btn-sm hidden" type="button">Stop</button>
+          <button id="btn-send" class="btn btn-primary btn-send" type="submit" aria-label="Send message">Send</button>
+        </form>
+        <div id="composer-footnote" class="composer-footnote">
+          Encrypted locally on this device with AES-256-GCM · On-device AI · AI companion, not a licensed clinician
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- =========================================================
+       MODAL BACKDROP & DRAWERS
+       ========================================================= -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+
+    <!-- 1. CONTINUITY MEMORY MODAL -->
+    <div id="modal-memory" class="modal-panel hidden">
+      <div class="modal-header">
+        <div>
+          <h3>Continuity Memory</h3>
+          <p class="modal-sub">Patterns, nervous-system cues, and milestones Stillwater gently holds across sessions. Everything here is encrypted locally and completely editable by you.</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="memory-add-form" class="inline-add-form">
+          <select id="memory-category" aria-label="Memory category">
+            <option value="context">Context &amp; Anchors</option>
+            <option value="pattern">Emotional Pattern</option>
+            <option value="somatic">Somatic Cue</option>
+            <option value="milestone">Milestone</option>
+          </select>
+          <input id="memory-text" type="text" maxlength="500" placeholder="Add something you'd like Stillwater to remember…" required />
+          <button class="btn btn-primary btn-sm" type="submit">Add</button>
+        </form>
+        <div id="memory-list" class="record-list"></div>
+      </div>
+    </div>
+
+    <!-- 2. SOMATIC & NERVOUS SYSTEM LOG MODAL -->
+    <div id="modal-somatic" class="modal-panel hidden">
+      <div class="modal-header">
+        <div>
+          <h3>Body &amp; Nervous System Log</h3>
+          <p class="modal-sub">Physical sensations are signals from your nervous system, not flaws. Checking in helps you notice patterns gently over time.</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="somatic-log-form" class="somatic-log-card">
+          <div class="field">
+            <label>What sensations are present right now?</label>
+            <div id="modal-somatic-chips" class="chip-group"></div>
+          </div>
+          <div class="field-row">
+            <div class="field field-grow">
+              <label for="somatic-note">Brief note <span class="muted">(optional)</span></label>
+              <input id="somatic-note" type="text" maxlength="400" placeholder="e.g., After a tense call, felt my shoulders lift…" />
+            </div>
+            <div class="field field-intensity">
+              <label for="somatic-intensity">Intensity: <strong id="somatic-intensity-val">3</strong>/5</label>
+              <input id="somatic-intensity" type="range" min="1" max="5" value="3" />
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit">Save Check-In Locally</button>
+        </form>
+        <div id="somatic-history-list" class="record-list"></div>
+      </div>
+    </div>
+
+    <!-- 3. GROUNDING & BREATH SANCTUARY MODAL -->
+    <div id="modal-grounding" class="modal-panel hidden">
+      <div class="modal-header">
+        <div>
+          <h3>Grounding &amp; Breath Sanctuary</h3>
+          <p class="modal-sub">Slow down with your nervous system. Take as little or as much time as feels steady.</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grounding-tabs">
+          <button class="tab-btn active" type="button" data-grounding-tab="breath">Guided Breathing</button>
+          <button class="tab-btn" type="button" data-grounding-tab="senses">5-4-3-2-1 Senses</button>
+          <button class="tab-btn" type="button" data-grounding-tab="somatic">Somatic Release</button>
+        </div>
+
+        <!-- Tab: Guided Breathing -->
+        <div id="grounding-tab-breath" class="grounding-pane">
+          <div class="breath-presets">
+            <button class="chip active" type="button" data-breath="sigh">Physiological Sigh (Fast Calm)</button>
+            <button class="chip" type="button" data-breath="box">Box Breathing (4·4·4·4)</button>
+            <button class="chip" type="button" data-breath="478">4-7-8 Settling Breath</button>
+          </div>
+          <div class="breath-stage">
+            <div id="breath-orb" class="breath-orb">
+              <div class="breath-orb-inner">
+                <div id="breath-phase" class="breath-phase">Ready</div>
+                <div id="breath-count" class="breath-count">Tap begin</div>
+              </div>
+            </div>
+          </div>
+          <p id="breath-guide-text" class="breath-guide">
+            Two gentle inhales through the nose—a fuller breath, then a tiny top-up sip—followed by a long, soft exhale through the mouth.
+          </p>
+          <div class="breath-controls">
+            <button id="btn-breath-toggle" class="btn btn-primary" type="button">Begin Breathing</button>
+          </div>
+        </div>
+
+        <!-- Tab: 5-4-3-2-1 Senses -->
+        <div id="grounding-tab-senses" class="grounding-pane hidden">
+          <div class="senses-list">
+            <label class="sense-item"><input type="checkbox" /> <span><strong>5 things you can see</strong> — notice light, color, or small textures around you right now.</span></label>
+            <label class="sense-item"><input type="checkbox" /> <span><strong>4 things you can feel</strong> — the chair supporting your back, feet on the floor, fabric on your skin.</span></label>
+            <label class="sense-item"><input type="checkbox" /> <span><strong>3 things you can hear</strong> — distant hums, birds, your own quiet breathing.</span></label>
+            <label class="sense-item"><input type="checkbox" /> <span><strong>2 things you can smell</strong> — air in the room, tea, soap, or neutral stillness.</span></label>
+            <label class="sense-item"><input type="checkbox" /> <span><strong>1 gentle anchor</strong> — place one hand over your chest or stomach and feel its warmth.</span></label>
+          </div>
+        </div>
+
+        <!-- Tab: Somatic Release -->
+        <div id="grounding-tab-somatic" class="grounding-pane hidden">
+          <div class="somatic-prompts-grid">
+            <div class="somatic-guide-card">
+              <h4>Unclench the Jaw &amp; Throat</h4>
+              <p>Let your teeth separate slightly, rest your tongue softly on the floor of your mouth, and exhale a low, quiet hum to vibrate the vagus nerve.</p>
+            </div>
+            <div class="somatic-guide-card">
+              <h4>Orient to Safety</h4>
+              <p>Slowly turn your head left, then right, letting your eyes actually land on three ordinary objects in the room. Let your nervous system register that right now, in this moment, you are safe.</p>
+            </div>
+            <div class="somatic-guide-card">
+              <h4>Butterfly Tap</h4>
+              <p>Cross your arms over your chest with fingertips resting below your collarbones. Alternate slow, soft taps left and right for 20–30 seconds while breathing out longer than you breathe in.</p>
+            </div>
+            <div class="somatic-guide-card">
+              <h4>Feet &amp; Gravity</h4>
+              <p>Press both heels gently into the floor. Notice that the ground is holding your weight completely—you don’t have to hold yourself up by tension alone.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. PRIVACY & SETTINGS MODAL -->
+    <div id="modal-settings" class="modal-panel hidden">
+      <div class="modal-header">
+        <div>
+          <h3>Privacy &amp; Settings</h3>
+          <p class="modal-sub">Every conversation stays encrypted on your own device. Inspect your privacy guarantees and tailor Stillwater to your pace.</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body settings-stack">
+        <!-- Privacy Guarantees Summary -->
+        <div class="privacy-audit-box">
+          <h4>Private On-Device Guarantees</h4>
+          <ul id="privacy-audit-list">
+            <li><strong>Encryption at rest:</strong> AES-256-GCM envelope encryption stored exclusively on your device.</li>
+            <li><strong>Zero third-party sharing:</strong> Your conversations, memory notes, and somatic logs are never sent to any external server.</li>
+            <li><strong>On-device AI:</strong> Model inference executes strictly on your own hardware.</li>
+          </ul>
+        </div>
+
+        <!-- General & Model Settings -->
+        <form id="settings-form" class="settings-section">
+          <h4>Companion &amp; Vault Preferences</h4>
+          <div class="field">
+            <label for="setting-name">Preferred name</label>
+            <input id="setting-name" type="text" maxlength="60" placeholder="Optional" />
+          </div>
+          <div class="field">
+            <label for="setting-model">On-device AI model</label>
+            <select id="setting-model"></select>
+            <p id="setting-model-hint" class="field-hint">Runs directly on your device—no cloud APIs.</p>
+          </div>
+          <div class="field-row">
+            <div class="field field-grow">
+              <label for="setting-theme">Appearance</label>
+              <select id="setting-theme">
+                <option value="light">Warm Linen (Light)</option>
+                <option value="dark">Quiet Dusk (Dark)</option>
+              </select>
+            </div>
+            <div class="field field-grow">
+              <label for="setting-autolock">Auto-lock vault after inactivity</label>
+              <select id="setting-autolock">
+                <option value="15">15 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="60">60 minutes</option>
+                <option value="0">Manual lock only</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit">Save Preferences</button>
+        </form>
+
+        <!-- Passphrase Update -->
+        <form id="passphrase-form" class="settings-section">
+          <h4>Change Vault Passphrase</h4>
+          <div class="field">
+            <label for="pw-current">Current passphrase</label>
+            <input id="pw-current" type="password" required />
+          </div>
+          <div class="field-row">
+            <div class="field field-grow">
+              <label for="pw-new">New passphrase</label>
+              <input id="pw-new" type="password" minlength="8" required />
+            </div>
+            <div class="field field-grow">
+              <label for="pw-confirm">Confirm new passphrase</label>
+              <input id="pw-confirm" type="password" minlength="8" required />
+            </div>
+          </div>
+          <p id="pw-message" class="form-error hidden"></p>
+          <button class="btn btn-soft btn-sm" type="submit">Update Passphrase</button>
+        </form>
+
+        <!-- Data Ownership -->
+        <div class="settings-section">
+          <h4>Your Data, Your Control</h4>
+          <div class="action-row">
+            <button id="btn-export-data" class="btn btn-soft btn-sm" type="button">Download Local JSON Backup</button>
+          </div>
+          <div class="danger-zone">
+            <p><strong>Erase Local Vault:</strong> Permanently deletes all sessions, somatic check-ins, and memory notes from this device.</p>
+            <div class="field-row">
+              <input id="wipe-confirm-input" type="text" placeholder="Type ERASE MY LOCAL VAULT to confirm" />
+              <button id="btn-wipe-vault" class="btn btn-danger btn-sm" type="button">Erase All Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. CRISIS & HUMAN SUPPORT MODAL -->
+    <div id="modal-crisis" class="modal-panel modal-crisis hidden">
+      <div class="modal-header">
+        <div>
+          <h3>You Don’t Have to Carry This Alone</h3>
+          <p class="modal-sub">Stillwater is an AI companion, not a licensed clinician or emergency service. If you’re hurting, feeling hopeless, or thinking about ending your life, please reach out to a caring human right now.</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="crisis-modal-list" class="crisis-list"></div>
+        <p class="crisis-warm-note">
+          Even sending a short message to a trusted friend, family member, or doctor—just saying <em>“I’m having a really hard time and could use some company”</em>—is a brave, worthy step.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

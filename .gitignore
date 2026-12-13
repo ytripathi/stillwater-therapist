@@ -1,0 +1,13 @@
+# Private local encrypted vault & backups — NEVER commit!
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.backup
+stillwater-local-export-*.json
+
+# OS & logs
+.DS_Store
+*.log
+.env
+.env.*
+node_modules/

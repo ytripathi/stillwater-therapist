@@ -1,0 +1,15 @@
+{
+  "name": "stillwater-local-therapist",
+  "version": "1.0.0",
+  "description": "Stillwater — 100% local, AES-256 encrypted personal therapist & emotional support companion powered by Ollama.",
+  "private": true,
+  "type": "commonjs",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node tests/verify.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
