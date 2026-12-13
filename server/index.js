@@ -2,6 +2,7 @@
 
 const http = require('node:http');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { URL } = require('node:url');
 
@@ -117,23 +118,55 @@ function deriveQuickTitle(text) {
   return titled.length > 48 ? `${titled.slice(0, 45).trim()}…` : titled;
 }
 
-function isLocalHostHeader(hostHeader) {
-  if (!hostHeader || typeof hostHeader !== 'string') return false;
-  return /^(127\.0\.0\.1|localhost)(:\d+)?$/i.test(hostHeader.trim());
+function isPrivateLanHostname(hostname) {
+  if (!hostname || typeof hostname !== 'string') return false;
+  const h = hostname.toLowerCase();
+  if (h === '127.0.0.1' || h === 'localhost' || h.endsWith('.local')) return true;
+  if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+  if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+  if (/^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+  return false;
 }
 
-function isLocalOrigin(originHeader) {
+function isAllowedHostHeader(hostHeader, allowLan = false) {
+  if (!hostHeader || typeof hostHeader !== 'string') return false;
+  const stripped = hostHeader.trim().replace(/:\d+$/, '');
+  if (!allowLan) {
+    return stripped === '127.0.0.1' || stripped.toLowerCase() === 'localhost';
+  }
+  return isPrivateLanHostname(stripped);
+}
+
+function isAllowedOrigin(originHeader, allowLan = false) {
   if (!originHeader) return true; // Same-origin GET or non-browser local calls
   try {
     const u = new URL(originHeader);
-    return (u.protocol === 'http:') && (u.hostname === '127.0.0.1' || u.hostname === 'localhost');
+    if (u.protocol !== 'http:') return false;
+    if (!allowLan) {
+      return u.hostname === '127.0.0.1' || u.hostname === 'localhost';
+    }
+    return isPrivateLanHostname(u.hostname);
   } catch (_) {
     return false;
   }
 }
 
+function getLocalLanAddresses() {
+  const ifaces = os.networkInterfaces();
+  const addrs = [];
+  for (const list of Object.values(ifaces)) {
+    for (const info of list || []) {
+      if (info && info.family === 'IPv4' && !info.internal) {
+        addrs.push(info.address);
+      }
+    }
+  }
+  return addrs;
+}
+
 function createAppServer(options = {}) {
   const dbPath = options.dbPath || DEFAULT_DB_PATH;
+  const allowLan = Boolean(options.allowLan);
   const vault = new EncryptedVault(dbPath);
 
   let activeSessionToken = null;
@@ -215,14 +248,14 @@ function createAppServer(options = {}) {
 
   const server = http.createServer(async (req, res) => {
     try {
-      // Strictly reject non-local Host headers (prevents DNS rebinding attacks)
-      if (!isLocalHostHeader(req.headers.host)) {
-        sendJson(res, 403, { error: 'Access restricted to localhost only.' });
+      // Strictly reject non-local (or non-LAN when ALLOW_LAN=1) Host headers
+      if (!isAllowedHostHeader(req.headers.host, allowLan)) {
+        sendJson(res, 403, { error: 'Access restricted to local network only.' });
         return;
       }
 
       // Strictly reject cross-origin requests from external sites
-      if (!isLocalOrigin(req.headers.origin)) {
+      if (!isAllowedOrigin(req.headers.origin, allowLan)) {
         sendJson(res, 403, { error: 'Cross-origin requests are blocked.' });
         return;
       }
@@ -259,9 +292,10 @@ function createAppServer(options = {}) {
           settings,
           crisisResources: CRISIS_RESOURCES,
           privacy: {
-            host: '127.0.0.1',
+            localServer: true,
+            host: allowLan ? 'private-lan' : '127.0.0.1',
             encryption: 'AES-256-GCM (Envelope + scrypt)',
-            externalNetworkCalls: 'Blocked (CSP + Loopback-only)',
+            externalNetworkCalls: 'Blocked (CSP + Local-only)',
             dbFile: path.basename(dbPath),
           },
         });
@@ -713,12 +747,22 @@ function createAppServer(options = {}) {
 }
 
 if (require.main === module) {
-  const { server, closeServer } = createAppServer({ dbPath: DEFAULT_DB_PATH });
-  server.listen(DEFAULT_PORT, '127.0.0.1', () => {
+  const allowLan = process.env.ALLOW_LAN === '1' || process.env.ALLOW_LAN === 'true';
+  const bindHost = allowLan ? '0.0.0.0' : '127.0.0.1';
+  const { server, closeServer } = createAppServer({ dbPath: DEFAULT_DB_PATH, allowLan });
+  server.listen(DEFAULT_PORT, bindHost, () => {
     console.log(`\n  Stillwater — Private Local Therapist`);
-    console.log(`  Open in browser : http://127.0.0.1:${DEFAULT_PORT}`);
-    console.log(`  Privacy mode    : 100% Local Loopback + AES-256-GCM Encrypted Vault`);
-    console.log(`  Local AI engine : Ollama (http://127.0.0.1:11434)\n`);
+    console.log(`  Open on this Mac : http://127.0.0.1:${DEFAULT_PORT}`);
+    if (allowLan) {
+      const lanIps = getLocalLanAddresses();
+      for (const ip of lanIps) {
+        console.log(`  Open on Phone    : http://${ip}:${DEFAULT_PORT}  (same Wi-Fi only)`);
+      }
+      console.log(`  Privacy mode     : Private Home Wi-Fi LAN + AES-256-GCM Encrypted Vault`);
+    } else {
+      console.log(`  Privacy mode     : 100% Local Loopback + AES-256-GCM Encrypted Vault`);
+    }
+    console.log(`  Local AI engine  : Ollama (http://127.0.0.1:11434)\n`);
   });
 
   const shutdown = async () => {

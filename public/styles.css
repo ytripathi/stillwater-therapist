@@ -469,7 +469,16 @@ textarea:focus {
 .app-shell {
   display: flex;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+}
+
+.sidebar-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(29, 25, 24, 0.36);
+  backdrop-filter: blur(2px);
 }
 
 /* Sidebar */
@@ -1045,7 +1054,7 @@ textarea:focus {
    ========================================================= */
 .composer-dock {
   position: relative;
-  padding: 12px 24px 16px;
+  padding: 12px 24px max(16px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--border-subtle);
   background: var(--bg);
 }
@@ -1908,17 +1917,46 @@ textarea:focus {
   50% { opacity: 0; }
 }
 
+@media (hover: none), (max-width: 820px) {
+  .companion-mini-controls {
+    opacity: 0.92;
+  }
+  .session-delete-btn {
+    opacity: 0.72;
+  }
+}
+
 @media (max-width: 820px) {
   .mobile-only {
     display: inline-flex;
+  }
+  input[type="text"],
+  input[type="password"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .chat-header {
+    padding: 0 14px;
+  }
+  .notice-banner {
+    margin: 10px 12px 0;
+    padding: 11px 13px;
   }
   .companion-widget {
     right: 12px;
     bottom: calc(100% + 10px);
   }
+  .pet-button {
+    padding: 6px 8px 4px;
+    border-radius: 16px;
+  }
   .pet-svg {
-    width: 70px;
-    height: 62px;
+    width: 64px;
+    height: 56px;
+  }
+  .companion-bubble {
+    max-width: 220px;
   }
   .sidebar {
     position: fixed;
@@ -1933,10 +1971,29 @@ textarea:focus {
     transform: translateX(0);
   }
   .chat-scroll {
-    padding: 20px 16px 28px;
+    padding: 18px 14px 28px;
   }
   .composer-dock {
-    padding: 10px 14px 14px;
+    padding: 10px 12px max(14px, env(safe-area-inset-bottom));
+  }
+  .composer-somatic-btn {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .composer-footnote {
+    font-size: 11px;
+  }
+  .modal-backdrop {
+    padding: 12px;
+  }
+  .modal-panel {
+    max-height: 90dvh;
+  }
+  .modal-header {
+    padding: 16px 18px 12px;
+  }
+  .modal-body {
+    padding: 16px 18px 20px;
   }
   .field-row {
     flex-direction: column;

@@ -165,6 +165,11 @@ ollama pull llama3.1:latest
   npm start
   ```
   Then open **http://127.0.0.1:3471**.
+- **Access Your Mac’s Local Ollama Vault from Your Phone (Same Home Wi-Fi):**
+  ```bash
+  npm run start:lan
+  ```
+  Terminal will print your private Wi-Fi URL (e.g., `http://192.168.x.x:3471`). Open it in Safari/Chrome on your phone while connected to the same Wi-Fi network.
 - **Custom Port:**
   ```bash
   PORT=4000 npm start

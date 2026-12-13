@@ -161,17 +161,35 @@ const COMPANIONS = {
   },
 };
 
+const THEME_META_COLORS = {
+  peach: '#fdf6f1',
+  sage: '#f6f3ec',
+  lavender: '#f8f6fc',
+  dark: '#1d1918',
+};
+
 function applyTheme(theme) {
   const safe = THEME_ORDER.includes(theme) ? theme : 'peach';
   document.documentElement.setAttribute('data-theme', safe);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', THEME_META_COLORS[safe] || '#fdf6f1');
+}
+
+function setSidebarOpen(open) {
+  const sidebar = $('sidebar');
+  const scrim = $('sidebar-scrim');
+  if (sidebar) sidebar.classList.toggle('open', open);
+  if (scrim) scrim.classList.toggle('hidden', !open);
 }
 
 function shortModelName(modelId) {
   if (!modelId) return '';
   return modelId
+    .replace(/^wasm::[^/]+\//i, '')
     .replace(/:latest$/, '')
     .replace(/-Instruct-q4f\d+_1-MLC$/i, '')
-    .replace(/-q4f\d+_1-MLC$/i, '');
+    .replace(/-q4f\d+_1-MLC$/i, '')
+    .replace(/-Instruct$/i, '');
 }
 
 function renderParagraphsInto(container, text) {
@@ -296,19 +314,21 @@ function updateAiIndicators() {
     return;
   }
 
-  // Browser-Only WebGPU Mode
+  // Browser-Only Private Mode (WebGPU or Universal Mobile WebAssembly)
   ollamaBanner.classList.add('hidden');
-  footnote.textContent = 'Encrypted inside your browser with AES-256-GCM · In-browser WebGPU AI · Zero messages sent to any server';
+  const isWasmRuntime = state.ai.runtime === 'wasm';
+  const runtimeLabel = isWasmRuntime ? 'On-Device Mobile/WASM AI' : 'On-Device WebGPU AI';
+  footnote.textContent = `Encrypted inside your browser with AES-256-GCM · ${runtimeLabel} · Zero messages sent to any server`;
 
   if (!state.ai.supported) {
-    authPill.textContent = 'WebGPU Unavailable';
+    authPill.textContent = 'Browser AI Unavailable';
     dot.className = 'status-dot offline';
-    text.textContent = 'WebGPU Unavailable';
+    text.textContent = 'Browser AI Unavailable';
     webgpuBanner.classList.remove('hidden');
-    $('webgpu-banner-title').textContent = 'WebGPU Browser Required for Private On-Device AI';
+    $('webgpu-banner-title').textContent = 'Modern Browser Required for Private On-Device AI';
     $('webgpu-banner-desc').textContent =
       state.ai.error ||
-      'Open Stillwater in Chrome, Edge, or Safari (macOS 15+ / Apple Silicon) to run the private AI companion directly inside your browser. Your encrypted vault, Somatic Log, Grounding tools, and Crisis Support work right now.';
+      'Please open Stillwater in a modern Safari, Chrome, or Edge browser for private on-device AI. Your encrypted vault, Somatic Log, Grounding tools, and Crisis Support work right now.';
     $('btn-load-webgpu').classList.add('hidden');
     $('webgpu-progress-wrap').classList.add('hidden');
     return;
@@ -316,19 +336,24 @@ function updateAiIndicators() {
 
   if (state.ai.loaded) {
     const modelShort = shortModelName(state.ai.loadedModelId || state.settings?.model);
-    authPill.textContent = `In-Browser AI · ${modelShort}`;
+    authPill.textContent = `On-Device AI · ${modelShort}`;
     dot.className = 'status-dot online';
-    text.textContent = `Browser AI · ${modelShort}`;
+    text.textContent = `Device AI · ${modelShort}`;
     webgpuBanner.classList.add('hidden');
   } else {
-    const selectedShort = shortModelName(state.settings?.model || state.ai.models[0]?.name || 'Llama-3.2-3B');
-    authPill.textContent = `In-Browser WebGPU AI · ${selectedShort}`;
+    const selectedShort = shortModelName(state.settings?.model || state.ai.models[0]?.name || 'Qwen2.5-0.5B');
+    authPill.textContent = isWasmRuntime
+      ? `Mobile/Browser AI · ${selectedShort}`
+      : `In-Browser WebGPU AI · ${selectedShort}`;
     dot.className = 'status-dot';
-    text.textContent = 'Browser AI · Ready to Load';
+    text.textContent = 'Device AI · Ready to Load';
     webgpuBanner.classList.remove('hidden');
-    $('webgpu-banner-title').textContent = `Private On-Device AI (${selectedShort})`;
-    $('webgpu-banner-desc').textContent =
-      'Loads once into your browser cache so every message runs 100% locally on your GPU—nothing ever touches a server. Click below or simply start typing.';
+    $('webgpu-banner-title').textContent = isWasmRuntime
+      ? `Private Mobile/Browser AI (${selectedShort})`
+      : `Private On-Device AI (${selectedShort})`;
+    $('webgpu-banner-desc').textContent = isWasmRuntime
+      ? 'Downloads a compact ~350 MB model once into your phone/browser cache using WebAssembly so every chat runs 100% privately on your device.'
+      : 'Downloads once into your browser cache so every message runs 100% locally on your device—nothing ever touches a server. Tap below or simply start typing.';
     $('btn-load-webgpu').classList.remove('hidden');
   }
 }
@@ -468,7 +493,7 @@ function renderSessionList() {
     item.appendChild(delBtn);
     item.addEventListener('click', () => {
       selectSession(s.id);
-      $('sidebar').classList.remove('open');
+      setSidebarOpen(false);
     });
     item.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -490,7 +515,7 @@ async function createNewSession() {
     renderSessionList();
     renderActiveSession();
     $('chat-input').focus();
-    $('sidebar').classList.remove('open');
+    setSidebarOpen(false);
     return res.session;
   } catch (err) {
     showToast(err.message);
@@ -1289,10 +1314,12 @@ function bindEvents() {
   // New Session
   $('btn-new-session').addEventListener('click', () => createNewSession());
 
-  // Mobile sidebar toggle
+  // Mobile sidebar toggle & tap-outside scrim
   $('btn-toggle-sidebar').addEventListener('click', () => {
-    $('sidebar').classList.toggle('open');
+    const isOpen = $('sidebar').classList.contains('open');
+    setSidebarOpen(!isOpen);
   });
+  $('sidebar-scrim').addEventListener('click', () => setSidebarOpen(false));
 
   // Theme quick cycle (Soft Peach -> Sage -> Lavender -> Quiet Dusk)
   $('btn-theme-toggle').addEventListener('click', async () => {

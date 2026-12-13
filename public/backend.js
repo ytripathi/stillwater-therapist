@@ -72,10 +72,13 @@ export class StillwaterBackend {
   async detectMode() {
     const params = new URLSearchParams(window.location.search);
     const forceBrowser = params.get('mode') === 'browser';
-    const isLocalHost =
-      window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+    const isLocalOrLanHost =
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname === 'localhost' ||
+      /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(window.location.hostname) ||
+      window.location.hostname.endsWith('.local');
 
-    if (!forceBrowser && isLocalHost) {
+    if (!forceBrowser && isLocalOrLanHost) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 900);
       try {
@@ -86,7 +89,7 @@ export class StillwaterBackend {
         const ct = res.headers.get('content-type') || '';
         if (res.ok && ct.includes('application/json')) {
           const data = await res.json();
-          if (data && data.privacy && data.privacy.host === '127.0.0.1') {
+          if (data && data.privacy && (data.privacy.host === '127.0.0.1' || data.privacy.localServer)) {
             this.mode = 'local-ollama';
             return this.mode;
           }
@@ -166,7 +169,9 @@ export class StillwaterBackend {
       settings,
       crisisResources: CRISIS_RESOURCES,
       ai: {
-        engineName: 'In-Browser WebGPU AI',
+        engineName: caps.webgpu ? 'In-Browser WebGPU AI' : 'In-Browser Mobile WASM AI',
+        runtime: caps.runtime || 'wasm',
+        mobile: Boolean(caps.mobile),
         running: caps.supported && Boolean(this.webGpuAI.loadedModelId),
         loaded: Boolean(this.webGpuAI.loadedModelId),
         loadedModelId: this.webGpuAI.loadedModelId || '',
@@ -185,7 +190,7 @@ export class StillwaterBackend {
         body: { passphrase, preferredName },
       });
     }
-    const defaultModel = this.webGpuAI.getAvailableModels()[0].name;
+    const defaultModel = this.webGpuAI.getDefaultModelId();
     const settings = await this.vault.setupVault(passphrase, { preferredName, model: defaultModel });
     return { ok: true, settings };
   }

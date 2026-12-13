@@ -7,6 +7,7 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
+    "start:lan": "ALLOW_LAN=1 node server/index.js",
     "test": "node tests/verify.js"
   },
   "engines": {
